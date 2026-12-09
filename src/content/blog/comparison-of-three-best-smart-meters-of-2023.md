@@ -1,124 +1,109 @@
 ---
-title: "Comparison Of Three Best Smart Meters Of 2023"
+title: "Smart Meter Brands Compared: Landis+Gyr, Itron and Kamstrup"
 slug: "comparison-of-three-best-smart-meters-of-2023"
-description: "In this article, we will look at the best electricity meters, compile the top meters of 2023, and also discuss the advantages of “smart” metering…"
-descriptionGenerated: true
+description: "Comparing Landis+Gyr, Itron and Kamstrup smart electricity meters on features, standards, accuracy classes and total cost of ownership for utilities."
+seoTitle: "Smart Meter Brands Compared: Landis+Gyr, Itron, Kamstrup"
+focusKeyword: "smart meter brands"
 publishDate: "2024-01-22T07:35:07Z"
-modifiedDate: "2026-01-08T09:06:58Z"
+modifiedDate: "2026-12-09T09:00:00Z"
 author: "Steven"
 categories: ["meters"]
-tags: []
+tags: ["smart meters", "metering", "utilities"]
 primaryCategory: "meters"
-featuredImage: "/wp-content/uploads/2024/01/Comparison-of-the-three-best-smart-meters-of-2023-1.webp"
-featuredImageAlt: "Comparison of the three best smart meters of 2023"
-featuredImageWidth: 500
-featuredImageHeight: 281
-ogImage: "/wp-content/uploads/2024/01/Comparison-of-the-three-best-smart-meters-of-2023-1.webp"
+featuredImage: "/wp-content/uploads/2026/12/comparison-of-three-best-smart-meters-of-2023.webp"
+featuredImageAlt: "Close-up of a utility electricity meter with an LCD register behind a glass cover"
+featuredImageWidth: 1200
+featuredImageHeight: 675
+ogImage: "/wp-content/uploads/2026/12/comparison-of-three-best-smart-meters-of-2023.webp"
 draft: false
 format: "html"
 sourceWordPressId: 1067
+faq:
+  - question: "What are the best smart meter brands?"
+    answer: "Landis+Gyr, Itron and Kamstrup are three of the established names in utility smart metering. Which is best depends on the region, the communication network the utility already runs and the standards the meters must meet, so utilities compare them against a specification rather than a ranking."
+  - question: "What is the difference between Kamstrup and Landis+Gyr meters?"
+    answer: "Kamstrup's OMNIPOWER meters are built and certified for the European MID framework and include four-quadrant metering, power quality logging and remote disconnect as standard. Landis+Gyr's Revelo E360 for North America focuses on high-resolution grid sensing, edge apps and 200 or 320 amp disconnect options."
+  - question: "Which smart meter is the most accurate?"
+    answer: "Accuracy is defined by the meter's certified accuracy class, not by the brand. In North America that class is set under ANSI C12.20 and in Europe under the MID and EN 50470-3. Two meters of the same class from different makers are held to the same limits."
+  - question: "Which smart meter has the lowest total cost of ownership?"
+    answer: "No published figure answers that across brands, because total cost depends on the utility's network, installation labor, software licences, meter life and how many truck rolls the features save. A utility works it out by modeling those costs for its own territory over the expected life of the meters."
+  - question: "Can a homeowner choose which smart meter they get?"
+    answer: "In most of the United States, no. The meter belongs to the utility, which picks the brand and model for its whole network. Homeowners who want more detail can ask the utility for interval data or install their own energy monitor on the load side of the meter."
+  - question: "What does a remote disconnect in a smart meter do?"
+    answer: "A remote disconnect is a switch inside the meter that the utility can open or close from its control center. Utilities use it to connect or cut service when customers move, and in some programs to limit load. Rules on when it may be used are set by regulators and the utility's tariff."
+  - question: "What is four-quadrant metering?"
+    answer: "A four-quadrant meter records both real and reactive energy flowing in both directions. That matters for homes and businesses with solar or other generation, where energy is sometimes exported to the grid instead of imported from it."
+  - question: "What is distributed intelligence in an Itron meter?"
+    answer: "Itron uses the term for edge computing inside the meter itself. Instead of sending every reading to a central server, the meter runs applications locally and acts on the data it sees, with the results shared over Itron's Gen5 network."
+  - question: "Do smart meters detect hot sockets?"
+    answer: "Some do. Landis+Gyr says its Revelo meters use micro arc sensing to detect hot socket conditions early. A hot socket is a poor connection between the meter blades and the meter base jaws, which heats up and can damage the base."
+  - question: "How long do smart electricity meters last?"
+    answer: "Utilities plan around a service life stated by the manufacturer and their own field experience, and it varies by model and climate. Batteries, communication modules and the network technology often set the practical limit before the metering element wears out."
+  - question: "Are smart meters dangerous to touch or replace?"
+    answer: "The meter and its base are connected ahead of your main breaker, so there is no breaker in the house that turns them off. Only the utility or a contractor it authorizes should pull or replace a meter. Report a damaged, hot or buzzing meter to the utility."
 ---
 
-<p>In this article, we will look at the best electricity meters, compile the top meters of 2023, and also discuss the advantages of “smart” metering devices. For comparison, I found on the Internet a description of three approximately identical meters of 2023 - MIR S-05, TsE2726A and FOBOS 1.</p>
+<p>There is no single best smart meter, but three brands come up in almost every utility comparison: Landis+Gyr, Itron and Kamstrup. Landis+Gyr's Revelo meters focus on high-resolution grid sensing and edge apps. Itron's Gen5 Riva builds distributed intelligence into the meter on its own network. Kamstrup's OMNIPOWER meters are certified to European MID rules and ship with power quality logging and remote disconnect as standard.</p>
+<p>This comparison sets the three side by side using only what each manufacturer publishes. It covers features, standards, accuracy classes, total cost of ownership and the questions a utility should ask before picking a vendor. It also explains what a homeowner can and cannot choose, since most people never get a say in the meter on their wall.</p>
 
-<figure class="wp-block-image aligncenter size-full"><img decoding="async" loading="lazy" width="500" height="281" src="/wp-content/uploads/2024/01/Comparison-of-the-three-best-smart-meters-of-2023.webp" alt="The MIR S-05, TsE2726A and FOBOS 1 smart electricity meters shown side by side for comparison" class="wp-image-1068"/><figcaption class="wp-element-caption">Comparison of the three best smart meters of 2023</figcaption></figure>
+<h2>Smart Meter Brands at a Glance</h2>
+<p>The table compares one representative meter from each maker. Features vary by model, region and configuration, so treat the table as a starting point and read the current product sheet before you rely on it.</p>
+<table>
+<thead>
+<tr><th>&nbsp;</th><th>Landis+Gyr Revelo E360</th><th>Itron Gen5 Riva</th><th>Kamstrup OMNIPOWER single-phase</th></tr>
+</thead>
+<tbody>
+<tr><td>Main market for this model</td><td>North America</td><td>Utilities on Itron's Gen5 network</td><td>Markets using the European MID</td></tr>
+<tr><td>Headline feature</td><td>Waveform-level grid sensing with edge apps</td><td>Distributed intelligence edge computing</td><td>Power quality logging and four-quadrant metering as standard</td></tr>
+<tr><td>Disconnect</td><td>200 A or 320 A disconnect options</td><td>See model sheet</td><td>Remote disconnect as standard</td></tr>
+<tr><td>Communications</td><td>Wi-SUN certified, Wi-Fi certified, cellular versions</td><td>Itron Gen5 industrial IoT network</td><td>Range of plug-in communication modules</td></tr>
+<tr><td>Standards named by maker</td><td>Wi-SUN, Wi-Fi certification</td><td>See model sheet</td><td>MID to EN 50470-1 and -3, IEC 62052-11, IEC 62053-21 and -23</td></tr>
+<tr><td>Commercial sibling</td><td>E660 for 120 to 480 V service</td><td>Gen5 Riva polyphase meter</td><td>OMNIPOWER three-phase meter</td></tr>
+</tbody>
+</table>
 
-<p>Without electricity, it is very difficult to imagine the life of a modern person. Of course, it is completely impossible to imagine an apartment or residential building without an electric meter, according to the readings of which each consumer pays for the consumed kilowatt-hours.</p>
+<h2>Landis+Gyr Revelo E360 and E660</h2>
+<p>Landis+Gyr describes Revelo as the industry's first IoT grid sensing meter platform. The meter streams high-resolution current and voltage data to an internal edge intelligence card at millisecond resolution, which helps the utility spot phase and grid anomalies, power quality problems and faults. Apps run on the meter, and Landis+Gyr supports a partner community that writes them.</p>
+<p>For homes, the E360 comes with a 200 amp or 320 amp disconnect. Landis+Gyr ties the larger option to residential load growth from EV chargers and heat pumps. The E660 covers commercial and industrial service from 120 to 480 volts and has no disconnect switch. Landis+Gyr also says the meter uses micro arc sensing to catch hot socket conditions early, a useful safety feature given that a loose meter base connection can overheat.</p>
+<p>On communications, the platform is Wi-SUN and Wi-Fi certified. In 2025 Landis+Gyr announced that the cellular versions of the E360 and E660 were the first electric meters certified under CTIA's program for smart connected infrastructure. If you are new to how meters fit into a modernizing grid, our article on <a href="/the-power-grids-virtual-future/">the power grid's virtual future</a> covers the bigger picture.</p>
 
-<p>Of course, each meter has its own service life, as well as the calibration interval. Therefore, the moment inevitably comes when you have to think about purchasing a new device for metering electricity. However, from 2022, such devices must be “smart”. What does it mean?</p>
+<h2>Itron Gen5 Riva</h2>
+<p>Itron describes the Gen5 Riva as a single-phase smart meter that combines standard metering with distributed intelligence (DI) edge computing on Itron's Gen5 industrial IoT network. The idea is that each meter processes data locally and acts on it, instead of sending everything to a central system first. Itron positions it for advanced metering infrastructure, customer engagement, grid operations and smart city applications.</p>
+<p>A polyphase Gen5 Riva covers multi-phase services, and the Gen5 CENTRON II is a separate single-phase residential meter that runs on the same network. Itron publicly announced in 2024 that Xcel Energy had deployed its two millionth DI-enabled meter, which shows the platform running at utility scale.</p>
+<p>The public product page is short on specifications and directs buyers to Itron's sales team. Utilities therefore evaluate Riva through the detailed data sheets and pilot projects that come with a formal procurement.</p>
 
-<h2>Now everyone will have to urgently buy new meters?</h2>
+<h2>Kamstrup OMNIPOWER</h2>
+<p>Kamstrup's OMNIPOWER single-phase meter is a residential smart meter certified under the European Measuring Instruments Directive (MID) to EN 50470-1 and EN 50470-3. Kamstrup also lists IEC 62052-11, IEC 62053-21 and IEC 62053-23. Four-quadrant metering, power quality registration and remote disconnect come as standard, and the meter takes a range of communication modules.</p>
+<p>Kamstrup lists data and event logging at 5, 15, 30 or 60 minute intervals, with measurements that include total harmonic distortion, power factor, voltage unbalance and voltage sags and swells. The meter supports the DLMS/COSEM protocol and can send consumption and price information to an in-home display or app. There are also three-phase and prepayment versions. Since most homes have single-phase service, our explainer on <a href="/single-phase-vs-three-phase-power/">single-phase and three-phase power</a> helps when reading which variant applies.</p>
 
-<p>From 2022, the responsibility for replacing meters, as well as all costs associated with this process, falls on the shoulders of energy supply organizations.&nbsp;It is these companies that send electricity bills to consumers.</p>
-
-<p>This is stated in Federal Law No. 522-FZ.&nbsp;Of course, energy supply organizations will increase electricity tariffs in order to compensate for increased costs.&nbsp;Thus, consumers will still pay for the replacement of meters, but the process will be smooth.&nbsp;At the same time, the main burden should fall on the shoulders of legal rather than physical consumers.</p>
-
-<p>This means that now, although consumers do not need to buy electricity meters, they will still have to use them.&nbsp;If so, the question arises: how does a smart meter differ from a conventional electricity meter?&nbsp;After all, in addition to a fashionable electronic display and the ability to measure various parameters of electricity, it should have some additional functionality?</p>
-
-<h2>What can new smart metering devices do?</h2>
-
-<p>Of course, such possibilities exist! There is a resolution of the Government of the Russian Federation No. 890 dated June 19, 2020, which provides a definition of such metering devices.</p>
-
-<p>It says that such smart devices are equipped with various interfaces for connecting to communication channels and are only part of a largely automated system for monitoring and accounting for electricity, which not only collects data without consumer participation but also transmits it to a server for storage and processing.</p>
-
-<h2>Automation of the process of taking and transmitting readings</h2>
-
-<p>Of course, this is an important advantage. Now you don’t need to periodically take readings and write them down on a receipt, or try to call the energy supply company to transfer them. Anyone who has tried to do this at least once will remember this procedure for a long time. In addition, you can simply make a mistake and record or transmit the wrong readings.</p>
-
-<p>Another advantage follows from the absence of the need to transfer data - now you no longer need to check the accuracy of the readings, and therefore no longer need to let strangers into your home or apartment. I think there is no need to explain how this opportunity can be used by various types of scammers.</p>
-
-<h3>Reducing opportunities for theft</h3>
-
-<p>Some readers may object - free cheese only comes in a mousetrap.&nbsp;There should also be a profit for the energy supply organization, right?&nbsp;Of course, there are benefits for energy sales as well.</p>
-
-<p>After all, the possibility of electricity theft is practically reduced to zero. It is still possible to deceive a single counter, but it is already very difficult to deceive the system. If you try to open the case or if the meter is exposed to a permanent magnet, special sensors will be triggered, the meter will turn off the consumer with a built-in relay, and the incident signal will go “where it is needed.”</p>
-
-<h3>Informing the dispatcher</h3>
-
-<p>The ability to transfer data from the meter to the server also eliminates the need for consumers to hang up the phone, trying to figure out when the power will be on and what will happen. Now the system will not only itself send a signal to the dispatcher about a power outage or deviation from the standardized quality parameters, but will also determine which and where the power line has been disconnected. Needless to say, the speed of response of the relevant services directly depends on this.</p>
-
-<h3>Remote control</h3>
-
-<p>Another very important point.&nbsp;A smart meter can be equipped with an internal relay, which makes it possible to remotely turn off the electricity supply to the debtor.</p>
-
-<p>This opportunity will motivate the consumer to pay their bills regularly. However, if you fail to pay on time, you cannot simply turn off the electricity supply. After all, even though smart meters have appeared, the restriction procedure itself has remained the same.</p>
-
-<h2>Rating of metering devices</h2>
-
-<p>The offer of smart meters on the market is quite extensive.&nbsp;Many manufacturers now produce just such metering devices.&nbsp;Of course, all meters comply with standards and are similar in characteristics.&nbsp;However, how do they differ?</p>
-
-<p>This is why a small rating was compiled.&nbsp;When choosing meters, we took into account the certification of the Rosseti company, one of the largest companies providing electricity supply in 82 regions of the Russian Federation.</p>
-
-<h3>MIR S-05</h3>
-
-<p>The small-sized single-phase electrical energy meter MIR S-05.10-230-5(80) is designed for installation on a DIN rail in a standard consumer's in-house distribution board. Provides accounting of active, reactive, as well as total power in alternating current circuits. The device is designed to operate with a base current of 5 A, however, the maximum permissible current is 80 A.</p>
-
-<h3>TsE2726</h3>
-
-<p>The single-phase metering device TsE2726A A1 S RF 5/60 R01 08 allows you to measure active and reactive electrical energy in two directions.</p>
-
-<p>A distinctive feature is the use of a LoRaWAN module, which allows you to organize a two-way wireless network at a distance of up to 4 km in the city and up to 10 km in open areas with low power consumption. In addition, such a communication channel ensures high confidentiality of data transmission.</p>
-
-<p>The device allows you to monitor power grid quality parameters by class S according to GOST 30804.4.30, and the tariff schedule can be updated remotely. The meter can work with four electricity tariffs.</p>
-
-<p>The accuracy class of the device is 1. The calibration interval is 16 years.&nbsp;The warranty period for the meter is 5 years, and the average service life is at least 30 years.&nbsp;The maximum current is 60 A. The operating (base) current is 5 A.</p>
-
-<p>The temperature range is from -40℃ to +60℃.&nbsp;Device dimensions: 130×90×66 mm.&nbsp;The housing protection corresponds to IP 51.</p>
-
-<h3><strong>Advantages:</strong></h3>
-
-<p>The data transfer protocol complies with the requirements of the Rosseti company.</p>
-
-<p>Warranty service life – 5 years.</p>
-
-<h2><strong>FOBOS 1</strong></h2>
-
-<p>A single-phase multi-tariff meter is designed to measure active and reactive energy in forward and reverse directions. The manufacturer produces models with both a built-in NB-Fi radio module and a GSM module.</p>
-
-<p>The NB-Fi wireless data transmission standard is a domestic development and approved as a national radio communication standard. Allows you to transmit small data over a distance of up to 5 km with low energy consumption. The data is protected by the Magma encryption algorithm.</p>
-
-<p><strong>Flaws:</strong></p>
-
-<ul><li>Low warranty period.</li>
+<h2>Accuracy: What Makes One Meter More Accurate</h2>
+<p>People often ask which smart meter is the most accurate. The honest answer is that accuracy is defined by the meter's certified class, and every meter sold into a regulated market must meet the limits of its class.</p>
+<ul>
+<li><strong>North America:</strong> revenue meters are tested to ANSI C12.20, which defines accuracy classes such as 0.2 and 0.5. The number is the allowed error in percent at the test points.</li>
+<li><strong>Europe:</strong> meters under the MID are certified to EN 50470-3, which uses classes A, B and C, with C the tightest.</li>
+<li><strong>Other regions:</strong> many follow IEC 62053-21 and related parts, often with national rules on top.</li>
 </ul>
+<p>When you compare brands, compare certified classes on the data sheet, not marketing claims. A meter's accuracy over its life also depends on the installation: a loose meter base or a damaged socket causes more billing disputes than the metering chip does.</p>
 
-<p><strong>Ratings:</strong></p>
+<h2>How a Utility Should Choose a Smart Meter Vendor</h2>
+<p>A utility does not buy a meter, it buys a system that runs for many years. Total cost of ownership covers far more than the meter price, so work through these steps.</p>
+<ol>
+<li><strong>Fix the standards first.</strong> List the accuracy class, safety and communication certifications your regulator requires.</li>
+<li><strong>Decide on the network.</strong> Mesh radio, cellular and power line carrier have different coverage, costs and lifetimes. The network often decides the vendor.</li>
+<li><strong>Model the total cost.</strong> Include meters, communication modules, network hardware, head-end and data management software, installation labor, spares and the field visits the features will avoid.</li>
+<li><strong>Check interoperability.</strong> Ask which open protocols and certifications the meter supports, so you are not locked into one supplier for the next decade.</li>
+<li><strong>Test security.</strong> Review firmware update methods, encryption and the vendor's patch record.</li>
+<li><strong>Run a pilot.</strong> Install a few hundred meters across difficult sites, measure read rates and see how the support team responds.</li>
+</ol>
 
-<ul><li>Reliability: 10</li>
+<h2>Features That Matter for an Energy-Efficient Household</h2>
+<p>Every brand in this comparison measures kilowatt-hours to the same regulated standard, so the features that make a real difference to a household are the ones that turn readings into decisions. When your utility offers a choice of programs or devices, or when you compare utilities' smart meter rollouts, these are the points worth checking.</p>
+<p><strong>Interval data.</strong> A meter that records consumption every 15 minutes or every hour shows when you use power, not just how much. That is what lets you see the jump when the water heater, dryer and EV charger all run at 6 pm, and it is the data behind time-of-use rates.</p>
+<p><strong>Time-of-use support.</strong> Smart meters can bill different rates at different times of day. If your utility offers such a plan, moving flexible loads such as laundry, dishwashers and car charging into cheaper hours often saves more than any single appliance upgrade.</p>
+<p><strong>Two-way metering.</strong> Homes with solar panels or a battery need a meter that records energy flowing out to the grid as well as in. Four-quadrant meters, such as the Kamstrup OMNIPOWER, also record reactive energy in both directions.</p>
+<p><strong>A home display or app.</strong> Near real-time readings on a display or phone make waste visible. Leaving a space heater on in an empty room shows up as a number you can act on the same day, instead of a surprise on next month's bill.</p>
+<p>The meter only shows the problem; the savings come from what you change afterward. Our practical advice on <a href="/how-to-save-energy-at-home-with-energy-efficiency-solutions/">saving energy at home with efficient upgrades</a> picks up from there.</p>
 
-<li>Warranty life: 8</li>
-
-<li>Quality: 10</li>
-
-<li>Functionality: 8</li>
-</ul>
-
-<p><strong>Place: 3</strong></p>
-
-<p>Based on the totality of its characteristics, the MIR S-05 model shows the best results. However, other models are not far behind the leader. Of course, the decision remains with the buyer, but we must not forget that the stingy pays twice.</p>
-
-<h2>Conclusion</h2>
-
-<p>Of course, this rating serves only to familiarize yourself with the functions and capabilities of smart electricity metering devices.&nbsp;In addition, manufacturers produce various configurations of metering devices, which allow you to choose the most suitable option.</p>
-
-<p>For the same reason, when compiling the rating, the price of an individual meter was not considered, because depending on the configuration of the same model, it can differ significantly.</p>
+<h2>What Homeowners Can Do With a Smart Meter</h2>
+<p>In most of the US, the utility owns the meter and chooses the brand, so a homeowner cannot pick between Landis+Gyr, Itron and Kamstrup. What you can do is use the data. Many utilities offer interval data through an online account, and some support in-home displays. Our step-by-step guide on <a href="/how-to-read-your-electricity-meter/">how to read your electricity meter</a> explains the display codes.</p>
+<p>If you want circuit-level detail, an energy monitor installed in your panel by an electrician shows which loads drive your bill. Never open the meter base or try to remove a meter. It sits ahead of your main breaker, so nothing in the house turns it off, and only the utility or its authorized contractor should work on it. For an example of what a vendor publishes, see the <a href="https://www.landisgyr.com/us/en/home/devices/revelo-e360-e660" target="_blank" rel="noopener">Landis+Gyr Revelo product page</a>, and ask your utility which meter model it installs.</p>

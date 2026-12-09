@@ -1,10 +1,11 @@
 ---
-title: "How to Use a Multimeter: Voltage, Continuity and Resistance Step by Step"
+title: "How to Use a Multimeter: Beginner Guide to Settings and Readings"
 slug: "how-to-use-a-multimeter"
-description: "Learn how to use a multimeter safely: which jack each lead goes in, how to measure voltage, continuity and resistance, and what CAT ratings mean."
-seoTitle: "How to Use a Multimeter Step by Step - Electrician Times"
+description: "How to use a multimeter for beginners: set up the leads, pick the right dial setting, read the display and test voltage, continuity and resistance safely."
+seoTitle: "How to Use a Multimeter for Beginners - Electrician Times"
 focusKeyword: "how to use a multimeter"
 publishDate: "2026-11-30T06:00:06Z"
+modifiedDate: "2026-12-09T09:00:00Z"
 author: "Steven"
 categories: ["electrical", "meters"]
 tags: ["multimeter", "test equipment", "voltage testing", "continuity"]
@@ -41,8 +42,9 @@ faq:
     answer: "Follow the interval in the manufacturer's documentation, which for professional meters is commonly once a year. Employers and inspection bodies often require a calibration record. For home use, checking the meter against a fresh battery and a known live receptacle tells you whether it is still in the right ballpark."
 ---
 
-<p>A multimeter is the first test instrument most people buy and the one they understand least. The dial has a dozen positions, there are three or four jacks along the bottom, and the wrong combination can give you a meaningless number or, on a live circuit, a bang and a burned hand. Knowing how to use a multimeter properly comes down to a few habits that never change, whatever brand is in your hand.</p>
-<p>This guide covers the dial settings, where each lead goes, what CAT ratings mean, and the step-by-step method for measuring voltage, continuity and resistance. It also covers the mistakes that damage meters and hurt people, starting with the amps jack.</p>
+<p>To use a multimeter, plug the black lead into COM and the red lead into the V and ohm jack, turn the dial to what you want to measure (AC volts, DC volts, ohms or continuity), touch the probes across the part you are testing and read the number on the display along with its unit. That setup covers almost every job a beginner will do. The only time the red lead moves is to measure current, and that is the setting that damages meters and hurts people when it is used by mistake.</p>
+<p>The dial has a dozen positions and the wrong combination can give you a meaningless number or, on a live circuit, a bang and a burned hand. Knowing how to use a multimeter properly comes down to a few habits that never change, whatever brand is in your hand.</p>
+<p>This guide covers how to set up a multimeter, what each dial setting means, how to read the display, what CAT ratings mean, and the step-by-step method for measuring voltage, continuity and resistance. It also covers the mistakes that damage meters, starting with the amps jack.</p>
 
 <h2>What the Dial and Jacks Mean</h2>
 <p>Every handheld digital multimeter has the same basic layout. The dial selects what you measure. The jacks decide how the leads connect to the circuitry inside. The black lead lives in <strong>COM</strong> (common) and never moves. The red lead sits in the jack marked <strong>V</strong> and the ohm symbol for almost everything you will do.</p>
