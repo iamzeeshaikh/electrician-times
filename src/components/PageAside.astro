@@ -1,0 +1,26 @@
+---
+const EMAIL = 'admin@electriciantimes.com';
+const LINKS = [
+  { href: '/about/', label: 'About Electrician Times' },
+  { href: '/editorial-standards/', label: 'Editorial Standards' },
+  { href: '/advertise/', label: 'Advertise With Us' },
+  { href: '/write-for-us/', label: 'Write for Us' },
+  { href: '/contact-us/', label: 'Contact Us' },
+  { href: '/disclaimer/', label: 'Disclaimer' },
+];
+const path = Astro.url.pathname;
+---
+
+<aside aria-label="About the publication">
+  <div class="rubric" style="margin-top:0"><h2>The Publication</h2></div>
+  <ul class="side-list">
+    {LINKS.map((l) => (
+      <li><a href={l.href} aria-current={path === l.href ? 'page' : undefined}>{l.label}</a></li>
+    ))}
+  </ul>
+  <div class="box">
+    <h2>Contact</h2>
+    <p>Editorial, corrections, contributions and advertising:</p>
+    <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+  </div>
+</aside>

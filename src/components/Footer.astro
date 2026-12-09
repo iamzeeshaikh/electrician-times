@@ -1,49 +1,61 @@
 ---
-import { SITE_NAME, SITE_DESCRIPTION } from '../utils/site';
-import { categories } from '../utils/content';
+import BrandMark from './BrandMark.astro';
+import { SITE_NAME } from '../utils/site';
+import { SECTIONS, sectionUrl } from '../utils/sections';
 
 const year = new Date().getFullYear();
-const topCategories = [...categories].sort((a, b) => b.postCount - a.postCount).slice(0, 6);
+const EMAIL = 'admin@electriciantimes.com';
 ---
 
 <footer class="site-footer">
+  <div class="container footer-brand">
+    <a href="/" class="brand" aria-label={`${SITE_NAME}, home`}><BrandMark size={26} /><span class="wordmark">{SITE_NAME}</span></a>
+    <p>
+      An independent publication about electrical work: wiring, code and safety, tools, the business of
+      contracting and the energy transition.
+    </p>
+  </div>
   <div class="container footer-grid">
-    <div>
-      <h2>{SITE_NAME}</h2>
-      <p>{SITE_DESCRIPTION}</p>
-    </div>
-    <nav aria-label="Footer — topics">
-      <h2>Topics</h2>
+    <nav aria-label="Footer, sections">
+      <h2>Sections</h2>
       <ul>
-        {topCategories.map((c) => (
-          <li><a href={`/category/${c.slug}/`}>{c.name}</a></li>
-        ))}
+        {SECTIONS.map((s) => <li><a href={sectionUrl(s.slug)}>{s.name}</a></li>)}
       </ul>
     </nav>
-    <nav aria-label="Footer — site">
-      <h2>Site</h2>
+    <nav aria-label="Footer, publication">
+      <h2>The Publication</h2>
       <ul>
-        <li><a href="/about-us/">About Us</a></li>
-        <li><a href="/contact-us/">Contact Us</a></li>
-        <li><a href="/write-for-us/">Write for Us</a></li>
+        <li><a href="/about/">About Electrician Times</a></li>
+        <li><a href="/editorial-standards/">Editorial Standards</a></li>
         <li><a href="/editorial-policy/">Editorial Policy</a></li>
-        <li><a href="/sitemap/">Sitemap</a></li>
-        <li><a href="/search/">Search</a></li>
+        <li><a href="/write-for-us/">Write for Us</a></li>
+        <li><a href="/advertise/">Advertise With Us</a></li>
+        <li><a href="/contact-us/">Contact Us</a></li>
       </ul>
     </nav>
-    <nav aria-label="Footer — legal">
-      <h2>Legal</h2>
+    <nav aria-label="Footer, calculators">
+      <h2>Calculators</h2>
+      <ul>
+        <li><a href="/tools/voltage-drop-calculator/">Voltage Drop Calculator</a></li>
+        <li><a href="/tools/wire-size-calculator/">Wire Size Calculator</a></li>
+        <li><a href="/tools/conduit-fill-calculator/">Conduit Fill Calculator</a></li>
+        <li><a href="/tools/">All Calculators</a></li>
+      </ul>
+    </nav>
+    <nav aria-label="Footer, legal">
+      <h2>Legal and Site</h2>
       <ul>
         <li><a href="/privacy-policy/">Privacy Policy</a></li>
         <li><a href="/terms-and-conditions/">Terms and Conditions</a></li>
         <li><a href="/disclaimer/">Disclaimer</a></li>
+        <li><a href="/sitemap/">Sitemap</a></li>
+        <li><a href="/rss.xml">RSS Feed</a></li>
+        <li><a href="/search/">Search</a></li>
       </ul>
     </nav>
   </div>
   <div class="container footer-bottom">
-    <p>© {year} {SITE_NAME}. All rights reserved.</p>
-    <p>
-      Electrical work can be dangerous. Always consult a licensed electrician for installations and repairs.
-    </p>
+    <p>© {year} {SITE_NAME}. Contact: <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+    <p>Electrical work can be dangerous. Articles are general information; hire a licensed electrician for installations and repairs.</p>
   </div>
 </footer>

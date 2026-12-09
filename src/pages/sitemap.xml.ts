@@ -2,6 +2,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { getPublishedPosts, categories } from '../utils/content';
 import { SITE_URL } from '../utils/site';
+import { SECTIONS, postsInSection } from '../utils/sections';
 
 export const GET: APIRoute = async () => {
   const posts = await getPublishedPosts();
@@ -28,6 +29,16 @@ export const GET: APIRoute = async () => {
   urls.push({ loc: `${SITE_URL}/editorial-policy/` });
   urls.push({ loc: `${SITE_URL}/disclaimer/` });
   urls.push({ loc: `${SITE_URL}/sitemap/` });
+  urls.push({ loc: `${SITE_URL}/about/` });
+  urls.push({ loc: `${SITE_URL}/editorial-standards/` });
+  urls.push({ loc: `${SITE_URL}/advertise/` });
+
+  // newspaper sections — page 1 only, same rule as categories
+  for (const s of SECTIONS) {
+    const list = postsInSection(posts, s.slug);
+    if (!list.length) continue;
+    urls.push({ loc: `${SITE_URL}/section/${s.slug}/`, lastmod: list[0].data.modifiedDate ?? list[0].data.publishDate });
+  }
 
   // category archives — page 1 only. Pages 2+ are noindex (see the category
   // route), and a sitemap should only list URLs we want indexed.

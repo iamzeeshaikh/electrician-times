@@ -11,7 +11,7 @@ const show = toc.length >= minItems;
 
 {show && (
   <details class="toc" open>
-    <summary>Table of Contents</summary>
+    <summary>In This Article</summary>
     <ol>
       {toc.map((item) => (
         <li class={item.depth === 3 ? 'toc-h3' : undefined}>

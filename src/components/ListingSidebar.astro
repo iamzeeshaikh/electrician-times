@@ -1,0 +1,24 @@
+---
+import NewsletterBox from './NewsletterBox.astro';
+import { SECTIONS, sectionUrl } from '../utils/sections';
+
+export interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+---
+
+<aside aria-label="Sections and subscriptions">
+  <div class="rubric" style="margin-top:0"><h2>Sections</h2></div>
+  <ul class="side-list">
+    {SECTIONS.map((s) => (
+      <li><a href={sectionUrl(s.slug)} aria-current={current === s.slug ? 'page' : undefined}>{s.name}</a></li>
+    ))}
+  </ul>
+  <NewsletterBox />
+  <div class="box">
+    <h2>Advertise With Us</h2>
+    <p>Sponsored articles from $250 for brands that serve the electrical trade. Sponsored content is always labeled.</p>
+    <p><a href="/advertise/">Rates and details</a></p>
+  </div>
+</aside>

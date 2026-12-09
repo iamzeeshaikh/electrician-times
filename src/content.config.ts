@@ -33,6 +33,9 @@ const blog = defineCollection({
     ogImage: z.string().optional(),
     breadcrumbTitle: z.string().optional(),
     draft: z.boolean().default(false),
+    /** Paid placement: shows a "Sponsored" label and the sponsor's name. */
+    sponsored: z.boolean().optional(),
+    sponsor: z.string().optional(),
     faq: z
       .array(z.object({ question: z.string(), answer: z.string() }))
       .optional(),

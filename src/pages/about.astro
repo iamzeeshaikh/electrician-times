@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PageAside from '../components/PageAside.astro';
+import JsonLd from '../components/JsonLd.astro';
+import { getPublishedPosts } from '../utils/content';
+import { SECTIONS, sectionUrl } from '../utils/sections';
+import { SITE_NAME, SITE_URL, SITE_LOGO, absoluteUrl } from '../utils/site';
+
+const posts = await getPublishedPosts();
+const firstYear = posts[posts.length - 1].data.publishDate.getUTCFullYear();
+const EMAIL = 'admin@electriciantimes.com';
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'AboutPage',
+  name: `About ${SITE_NAME}`,
+  url: absoluteUrl('/about/'),
+  mainEntity: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    logo: absoluteUrl(SITE_LOGO),
+    email: EMAIL,
+  },
+};
+---
+
+<BaseLayout
+  title="About Electrician Times"
+  description="Electrician Times is an online publication about electrical work: wiring, code and safety, tools, contracting and solar and EV. Who it is for, how it works and how to reach us."
+  canonical="/about/"
+>
+  <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'About' }]} />
+  <div class="container page-layout">
+    <div class="page-body">
+      <h1>About Electrician Times</h1>
+      <p class="standfirst">
+        Electrician Times is an online publication that covers one subject: electrical work. It has
+        published articles since {firstYear} and now carries {posts.length} of them, all on the
+        electrical trade.
+      </p>
+
+      <h2>What We Cover</h2>
+      <p>
+        Articles are organized into seven sections, each with its own page:
+      </p>
+      <ul>
+        {SECTIONS.map((s) => (
+          <li><a href={sectionUrl(s.slug)}>{s.name}</a>: {s.description}</li>
+        ))}
+      </ul>
+      <p>
+        Alongside the articles we publish free calculators for everyday design checks, starting with
+        voltage drop, wire size and conduit fill. They are listed on the <a href="/tools/">calculators page</a>.
+      </p>
+
+      <h2>Who We Write For</h2>
+      <p>
+        Our readers are electricians and apprentices, electrical contractors, engineers and
+        technicians, and homeowners who want to understand the work being done in their homes
+        before they hire someone. We write so that a professional finds the detail useful and a
+        careful homeowner can follow it.
+      </p>
+      <p>
+        Electrical codes differ between countries, states and cities. Where an article refers to a
+        code or standard, readers should confirm what applies where they work. Installations and
+        repairs should be carried out by a licensed electrician.
+      </p>
+
+      <h2>Who Runs It</h2>
+      <p>
+        The site is edited by Steven, who writes and curates its articles. Guest articles from
+        people who work in and around the trade are published after editorial review; see
+        <a href="/write-for-us/">Write for Us</a> for the guidelines.
+      </p>
+
+      <h2>How We Are Funded</h2>
+      <p>
+        Electrician Times is free to read. It is supported by advertising and by sponsored
+        articles from companies that serve the electrical trade. Sponsored content is labeled and
+        has to meet the same standards as everything else we publish. The details are on our
+        <a href="/advertise/">advertising page</a>, and the rules we follow are set out in our
+        <a href="/editorial-standards/">editorial standards</a>.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        For corrections, questions, contributions or advertising, email
+        <a href={`mailto:${EMAIL}`}>{EMAIL}</a> or use the <a href="/contact-us/">contact page</a>.
+      </p>
+    </div>
+    <PageAside />
+  </div>
+  <JsonLd data={schema} />
+</BaseLayout>

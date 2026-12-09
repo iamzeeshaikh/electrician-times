@@ -11,10 +11,10 @@ const info = (authors as Record<string, { slug: string; name: string; role: stri
 ---
 
 {info && (
-  <aside class="author-box">
+  <aside class="author-box" aria-label="About the author">
     <div class="author-avatar" aria-hidden="true">{info.name[0]}</div>
     <div>
-      <strong><a href={`/author/${info.slug}/`}>{info.name}</a></strong> · {info.role}
+      <div class="author-name"><a href={`/author/${info.slug}/`}>{info.name}</a>, {info.role}</div>
       <p>{info.bio}</p>
     </div>
   </aside>

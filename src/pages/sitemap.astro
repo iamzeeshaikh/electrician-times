@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import { getCollection } from 'astro:content';
 import { getPublishedPosts, categories, categoryName, postUrl } from '../utils/content';
+import { SECTIONS, sectionUrl } from '../utils/sections';
 
 const posts = await getPublishedPosts();
 const pages = await getCollection('pages');
@@ -24,7 +25,7 @@ const groups = [...byCat.entries()].sort((a, b) => b[1].length - a[1].length);
   canonical="/sitemap/"
 >
   <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Sitemap' }]} />
-  <div class="container">
+  <div class="container page-body">
     <h1>Sitemap</h1>
     <p>
       Every page on Electrician Times. Looking for the XML sitemap? It's at
@@ -37,12 +38,19 @@ const groups = [...byCat.entries()].sort((a, b) => b[1].length - a[1].length);
       {pages.map((p) => (
         <li><a href={`/${p.data.slug}/`}>{p.data.title}</a></li>
       ))}
+      <li><a href="/about/">About Electrician Times</a></li>
+      <li><a href="/editorial-standards/">Editorial Standards</a></li>
+      <li><a href="/advertise/">Advertise With Us</a></li>
       <li><a href="/write-for-us/">Write for Us</a></li>
       <li><a href="/editorial-policy/">Editorial Policy</a></li>
       <li><a href="/disclaimer/">Disclaimer</a></li>
       <li><a href="/search/">Search</a></li>
     </ul>
 
+    <h2>Sections</h2>
+    <ul>
+      {SECTIONS.map((s) => <li><a href={sectionUrl(s.slug)}>{s.name}</a></li>)}
+    </ul>
     <h2>Categories</h2>
     <ul>
       {usedCategories.map((c) => (

@@ -3,6 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../../../components/Breadcrumbs.astro';
 import ArticleCard from '../../../components/ArticleCard.astro';
+import ListingSidebar from '../../../components/ListingSidebar.astro';
 import Pagination from '../../../components/Pagination.astro';
 import JsonLd from '../../../components/JsonLd.astro';
 import authorsData from '../../../data/authors.json';
@@ -54,19 +55,22 @@ const schema = {
 <BaseLayout title={title} rawTitle={true} description={description} canonical={canonical} noindex={true}>
   <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: `Author: ${info.name}` }]} />
   <div class="container">
-    <header class="article-header">
+    <header class="page-head">
       <h1>{info.name}</h1>
       <p>{info.bio}</p>
-      <p class="card-meta">{total} article{total === 1 ? '' : 's'}</p>
+      <p class="meta">{info.role}<span class="sep" aria-hidden="true">|</span>{total} article{total === 1 ? '' : 's'}</p>
     </header>
-    <ul class="card-grid" style="margin-top:1.5rem">
-      {posts.map((p) => (
-        <li style="list-style:none">
-          <ArticleCard post={p} />
-        </li>
-      ))}
-    </ul>
-    <Pagination currentPage={pageNum} lastPage={lastPage} base={basePath} />
+    <div class="listing">
+      <div>
+        <ul class="story-list">
+          {posts.map((p: any, i: number) => (
+            <li><ArticleCard post={p} variant="row" headingLevel="h2" eager={i < 2} /></li>
+          ))}
+        </ul>
+        <Pagination currentPage={pageNum} lastPage={lastPage} base={basePath} />
+      </div>
+      <ListingSidebar />
+    </div>
   </div>
   <JsonLd data={schema} />
 </BaseLayout>

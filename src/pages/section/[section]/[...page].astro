@@ -1,0 +1,68 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../../components/Breadcrumbs.astro';
+import ArticleCard from '../../../components/ArticleCard.astro';
+import Pagination from '../../../components/Pagination.astro';
+import ListingSidebar from '../../../components/ListingSidebar.astro';
+import JsonLd from '../../../components/JsonLd.astro';
+import { SITE_NAME, SITE_URL, absoluteUrl } from '../../../utils/site';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const { getPublishedPosts } = await import('../../../utils/content');
+  const { SECTIONS, postsInSection } = await import('../../../utils/sections');
+  const posts = await getPublishedPosts();
+  const PER = 15;
+  const paths: any[] = [];
+  for (const section of SECTIONS) {
+    const list = postsInSection(posts, section.slug);
+    if (!list.length) continue;
+    const pages = Math.ceil(list.length / PER);
+    for (let n = 1; n <= pages; n++) {
+      paths.push({
+        params: { section: section.slug, page: n === 1 ? undefined : `page/${n}` },
+        props: { section, pageNum: n, lastPage: pages, posts: list.slice((n - 1) * PER, n * PER), total: list.length },
+      });
+    }
+  }
+  return paths;
+};
+
+const { section, pageNum, lastPage, posts, total } = Astro.props;
+const basePath = `/section/${section.slug}`;
+const canonical = pageNum === 1 ? `${basePath}/` : `${basePath}/page/${pageNum}/`;
+const title = `${section.name}${pageNum > 1 ? ` - Page ${pageNum}` : ''} - ${SITE_NAME}`;
+const description = `${section.description}${pageNum > 1 ? ` Page ${pageNum} of ${lastPage}.` : ''}`;
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: `${section.name} — ${SITE_NAME}`,
+  description,
+  url: absoluteUrl(canonical),
+  isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: `${SITE_URL}/` },
+};
+---
+
+<BaseLayout title={title} rawTitle={true} description={description} canonical={canonical} noindex={pageNum > 1} section={section.slug}>
+  <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: section.name }]} />
+  <div class="container">
+    <header class="page-head">
+      <h1>{section.name}</h1>
+      <p>{section.description}</p>
+      <p class="meta">{total} article{total === 1 ? '' : 's'}{pageNum > 1 && `, page ${pageNum} of ${lastPage}`}</p>
+    </header>
+    <div class="listing">
+      <div>
+        <ul class="story-list">
+          {posts.map((p: any, i: number) => (
+            <li><ArticleCard post={p} variant="row" headingLevel="h2" showSection={false} eager={i < 2} /></li>
+          ))}
+        </ul>
+        <Pagination currentPage={pageNum} lastPage={lastPage} base={basePath} />
+      </div>
+      <ListingSidebar current={section.slug} />
+    </div>
+  </div>
+  <JsonLd data={schema} />
+</BaseLayout>

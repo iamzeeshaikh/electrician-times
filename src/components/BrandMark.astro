@@ -1,0 +1,8 @@
+---
+export interface Props {
+  size?: number;
+}
+const { size = 40 } = Astro.props;
+---
+
+<svg class="brand-mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false"><rect width="32" height="32" fill="#151515" /><path fill="#fff" d="M5.5 5.5h21v4.5h-21z" /><path fill="#ec6a1e" d="M12.6 9.8h7.6l-2.3 5.6h4.6L11.6 27.6l3-9h-4.1z" /></svg>

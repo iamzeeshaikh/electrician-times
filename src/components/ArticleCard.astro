@@ -1,39 +1,52 @@
 ---
 import type { BlogPost } from '../utils/content';
-import { postUrl, excerpt, formatDate, categoryName } from '../utils/content';
+import { postUrl, excerpt, formatDate } from '../utils/content';
+import { getSection, sectionOf, sectionUrl } from '../utils/sections';
 
 export interface Props {
   post: BlogPost;
+  /** row: text left, thumbnail right. top: image above. text: no image. */
+  variant?: 'row' | 'top' | 'text';
   showExcerpt?: boolean;
+  showSection?: boolean;
   headingLevel?: 'h2' | 'h3';
   eager?: boolean;
+  class?: string;
 }
-const { post, showExcerpt = true, eager = false } = Astro.props;
-const cat = post.data.primaryCategory || post.data.categories[0];
+const {
+  post,
+  variant = 'row',
+  showExcerpt = true,
+  showSection = true,
+  headingLevel = 'h3',
+  eager = false,
+  class: extra,
+} = Astro.props;
+const H = headingLevel;
+const sec = getSection(sectionOf(post));
+const img = variant !== 'text' ? post.data.featuredImage : undefined;
 ---
 
-<article class="article-card">
-  {post.data.featuredImage && (
-    <a href={postUrl(post)} class="card-media" tabindex="-1" aria-hidden="true">
+<article class:list={['story', variant, extra]}>
+  {img && (
+    <a href={postUrl(post)} class="thumb" tabindex="-1" aria-hidden="true">
       <img
-        src={post.data.featuredImage}
+        src={img}
         alt=""
         width={post.data.featuredImageWidth || 740}
         height={post.data.featuredImageHeight || 462}
         loading={eager ? 'eager' : 'lazy'}
         decoding="async"
       />
-      {cat && <span class="cat-badge">{categoryName(cat)}</span>}
     </a>
   )}
-  <div class="card-body">
-    {!post.data.featuredImage && cat && (
-      <a class="cat-pill" href={`/category/${cat}/`}>{categoryName(cat)}</a>
-    )}
-    <h3><a href={postUrl(post)}>{post.data.title}</a></h3>
-    <p class="card-meta">
+  <div class="story-text">
+    <H><a href={postUrl(post)}>{post.data.title}</a></H>
+    {showExcerpt && <p class="summary">{excerpt(post, 170)}</p>}
+    <p class="meta">
+      {post.data.sponsored && <><span>Sponsored</span><span class="sep" aria-hidden="true">|</span></>}
+      {showSection && <><a href={sectionUrl(sec.slug)}>{sec.name}</a><span class="sep" aria-hidden="true">|</span></>}
       <time datetime={post.data.publishDate.toISOString()}>{formatDate(post.data.publishDate)}</time>
     </p>
-    {showExcerpt && <p class="card-excerpt">{excerpt(post, 140)}</p>}
   </div>
 </article>

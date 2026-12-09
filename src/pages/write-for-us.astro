@@ -51,27 +51,21 @@ const faq = [
 >
   <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Write for Us' }]} />
 
-  <div class="hero" style="padding:2.5rem 0">
-    <div class="container">
-      <span class="kicker">Guest Posts · Contributor Guidelines</span>
-      <h1 style="color:#fff;margin:0 0 .6rem">Write for Electrician Times</h1>
-      <p style="color:#c3d4e2;max-width:44rem;margin:0 0 1.4rem">
+  <div class="container">
+    <header class="page-head">
+      <h1>Write for Electrician Times</h1>
+      <p>
         Share your expertise with electricians, contractors, technicians and hands-on
-        homeowners — on a publication that covers the electrical trade and nothing else.
+        homeowners, on a publication that covers the electrical trade and nothing else.
       </p>
-      <div class="hero-actions">
+      <p style="margin-top:1rem">
         <a class="button" href={mailtoGuest}>Pitch an Article</a>
-        <a class="button ghost" href={`mailto:${EMAIL}`}>Email the Editor</a>
-      </div>
-      <div class="hero-stats">
-        <div class="stat"><b>{totalPosts}+</b><span>Live articles</span></div>
-        <div class="stat"><b>{totalCategories}</b><span>Electrical categories</span></div>
-        <div class="stat"><b>100%</b><span>Electrical niche</span></div>
-      </div>
-    </div>
+        <a class="button ghost" href={`mailto:${EMAIL}`} style="margin-left:0.5rem">Email the Editor</a>
+      </p>
+    </header>
   </div>
 
-  <div class="container page-body">
+  <div class="container"><div class="page-body">
     <h2>Why write for Electrician Times</h2>
     <ul>
       <li><strong>A strictly electrical audience.</strong> Every category on this site — wiring, cables, protective devices, lighting, meters, tools, electrician business — serves one niche. Your article sits next to relevant content, not random filler.</li>
@@ -117,5 +111,6 @@ const faq = [
     </ol>
 
     <FaqSection faq={faq} title="Guest posting FAQ" />
-  </div>
+    <p>Brands looking for a paid, labeled placement should see <a href="/advertise/">Advertise With Us</a>.</p>
+  </div></div>
 </BaseLayout>

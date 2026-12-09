@@ -18,6 +18,7 @@ import {
   postUrl,
 } from '../utils/content';
 import { SITE_NAME, SITE_URL, SITE_LOGO, absoluteUrl } from '../utils/site';
+import { getSection, sectionOf, sectionUrl } from '../utils/sections';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -63,6 +64,10 @@ const crumbs = isPost
   : [{ name: 'Home', href: '/' }, { name: data.title }];
 
 const pagePath = `/${data.slug}/`;
+const section = isPost ? getSection(sectionOf(entry as any)) : undefined;
+const caption = isPost ? ((data as any).featuredImageAlt as string | undefined) : undefined;
+const showCaption = Boolean(caption && caption.trim().toLowerCase() !== data.title.trim().toLowerCase());
+const wasUpdated = Boolean(data.modifiedDate && data.modifiedDate.valueOf() - data.publishDate.valueOf() > 86400000);
 
 const schema: Record<string, unknown> = isPost
   ? {
@@ -111,69 +116,92 @@ if (usesMarkdown) {
   publishDate={data.publishDate}
   modifiedDate={data.modifiedDate}
   author={isPost ? (data as any).author : undefined}
+  section={section?.slug}
 >
   <Breadcrumbs items={crumbs} />
-  <article class="container" data-pagefind-body={isPost ? '' : undefined}>
-    <header class="article-header">
-      <h1>{data.title}</h1>
-      {isPost && (
-        <p class="article-meta">
-          <span>By <a href={`/author/${(data as any).author.toLowerCase()}/`}>{(data as any).author}</a></span>
-          <span>
-            Published <time datetime={data.publishDate.toISOString()}>{formatDate(data.publishDate)}</time>
-          </span>
-          {data.modifiedDate && data.modifiedDate.valueOf() - data.publishDate.valueOf() > 86400000 && (
-            <span>
-              Updated <time datetime={data.modifiedDate.toISOString()}>{formatDate(data.modifiedDate)}</time>
-            </span>
+  {isPost ? (
+    <article class="container" data-pagefind-body="">
+      <div class="article">
+        <header class="article-header">
+          {(data as any).sponsored && (
+            <p class="sponsor-note">Sponsored{(data as any).sponsor ? <> by {(data as any).sponsor}</> : null}. This article was paid for by the sponsor and edited to our <a href="/editorial-standards/">editorial standards</a>.</p>
           )}
-          <span>{minutes} min read</span>
-        </p>
-      )}
-    </header>
+          <h1>{data.title}</h1>
+          {data.description && <p class="standfirst">{data.description}</p>}
+          <div class="byline">
+            <p class="meta" style="margin:0">
+              {section && <><a href={sectionUrl(section.slug)}>{section.name}</a><span class="sep" aria-hidden="true">|</span></>}
+              By <strong><a href={`/author/${(data as any).author.toLowerCase()}/`}>{(data as any).author}</a></strong>
+              <span class="sep" aria-hidden="true">|</span>
+              Published <time datetime={data.publishDate.toISOString()}>{formatDate(data.publishDate)}</time>
+              {wasUpdated && (
+                <>
+                  <span class="sep" aria-hidden="true">|</span>
+                  Updated <time datetime={data.modifiedDate!.toISOString()}>{formatDate(data.modifiedDate!)}</time>
+                </>
+              )}
+              <span class="sep" aria-hidden="true">|</span>
+              {minutes} min read
+            </p>
+          </div>
+        </header>
 
-    {isPost && (data as any).featuredImage && (
-      <figure class="article-featured">
-        <img
-          src={(data as any).featuredImage}
-          alt={(data as any).featuredImageAlt || data.title}
-          width={(data as any).featuredImageWidth || 1200}
-          height={(data as any).featuredImageHeight || 675}
-          fetchpriority="high"
-          decoding="async"
-        />
-      </figure>
-    )}
+        {(data as any).featuredImage && (
+          <figure class="article-featured">
+            <img
+              src={(data as any).featuredImage}
+              alt={(data as any).featuredImageAlt || data.title}
+              width={(data as any).featuredImageWidth || 1200}
+              height={(data as any).featuredImageHeight || 675}
+              fetchpriority="high"
+              decoding="async"
+            />
+            {showCaption && <figcaption>{caption}</figcaption>}
+          </figure>
+        )}
 
-    {isPost && <TableOfContents toc={toc} minItems={4} />}
+        <TableOfContents toc={toc} minItems={4} />
 
-    <div class="article-body">
-      {usesMarkdown && MarkdownContent ? <MarkdownContent /> : <Fragment set:html={html} />}
+        <div class="article-body dropcap">
+          {usesMarkdown && MarkdownContent ? <MarkdownContent /> : <Fragment set:html={html} />}
+        </div>
+
+        {(data as any).faq && <FaqSection faq={(data as any).faq} />}
+        <div class="article-foot">
+          <SocialShare title={data.title} path={pagePath} />
+        </div>
+        <AuthorBox author={(data as any).author} />
+
+        {(prev || next) && (
+          <nav class="prev-next" aria-label="More articles">
+            {prev ? (
+              <a href={postUrl(prev)} rel="prev">
+                <span class="label">Previous article</span>
+                {prev.data.title}
+              </a>
+            ) : (
+              <span></span>
+            )}
+            {next && (
+              <a href={postUrl(next)} rel="next" class="next">
+                <span class="label">Next article</span>
+                {next.data.title}
+              </a>
+            )}
+          </nav>
+        )}
+      </div>
+    </article>
+  ) : (
+    <div class="container">
+      <div class="page-body">
+        <h1>{data.title}</h1>
+        <div class="article-body">
+          {usesMarkdown && MarkdownContent ? <MarkdownContent /> : <Fragment set:html={html} />}
+        </div>
+      </div>
     </div>
-
-    {isPost && (data as any).faq && <FaqSection faq={(data as any).faq} />}
-    {isPost && <SocialShare title={data.title} path={pagePath} />}
-    {isPost && <AuthorBox author={(data as any).author} />}
-
-    {isPost && (prev || next) && (
-      <nav class="prev-next" aria-label="More articles">
-        {prev ? (
-          <a href={postUrl(prev)} rel="prev">
-            <span class="label">← Older</span>
-            {prev.data.title}
-          </a>
-        ) : (
-          <span></span>
-        )}
-        {next && (
-          <a href={postUrl(next)} rel="next" class="next">
-            <span class="label">Newer →</span>
-            {next.data.title}
-          </a>
-        )}
-      </nav>
-    )}
-  </article>
+  )}
 
   {isPost && <RelatedPosts posts={related} />}
   <JsonLd data={schema} />

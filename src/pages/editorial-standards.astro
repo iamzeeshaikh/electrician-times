@@ -1,0 +1,77 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PageAside from '../components/PageAside.astro';
+const EMAIL = 'admin@electriciantimes.com';
+---
+
+<BaseLayout
+  title="Editorial Standards"
+  description="How Electrician Times chooses, writes, checks, labels and corrects its articles, including the rules for guest posts and sponsored content."
+  canonical="/editorial-standards/"
+>
+  <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Editorial Standards' }]} />
+  <div class="container page-layout">
+    <div class="page-body">
+      <h1>Editorial Standards</h1>
+      <p class="standfirst">
+        These are the rules Electrician Times works to when it chooses, writes, edits, labels and
+        corrects articles. They extend our shorter <a href="/editorial-policy/">editorial policy</a>.
+      </p>
+
+      <h2>Scope</h2>
+      <p>
+        We publish articles about electrical work and the businesses around it: wiring and
+        installation, code and safety, tools and test equipment, contracting, careers, and solar,
+        storage and EV charging. Articles outside that scope are not accepted, whether they are
+        written by us, by a guest or for a sponsor.
+      </p>
+
+      <h2>Accuracy</h2>
+      <ul>
+        <li>Technical statements should be traceable to a code, a standard, a manufacturer's documentation or accepted trade practice.</li>
+        <li>When an article refers to a code such as the National Electrical Code (NFPA 70) in the US, the Canadian Electrical Code, BS 7671 in the UK or AS/NZS 3000 in Australia, it names the code so readers can check it for their own location and edition.</li>
+        <li>Figures, ratings and prices are given with their units and, where they change over time, with the date they apply to.</li>
+        <li>Product descriptions are based on the manufacturer's published specifications, not on claims we cannot check.</li>
+      </ul>
+
+      <h2>Safety</h2>
+      <p>
+        Electricity can injure and kill. We do not publish instructions that encourage untrained
+        readers to work on live circuits or panels. Where an article describes a task that requires
+        a licensed electrician or a permit, it says so. Our <a href="/disclaimer/">disclaimer</a>
+        applies to everything on the site.
+      </p>
+
+      <h2>Independence and Sponsored Content</h2>
+      <ul>
+        <li>Sponsored articles are labeled as sponsored on the article page, with the sponsor named.</li>
+        <li>Sponsored articles must be relevant to electrical work or the trade and must meet the accuracy and safety rules on this page. We edit them like any other article and may decline them.</li>
+        <li>A sponsor does not get to review or change other articles, and paying for a sponsored article does not buy coverage elsewhere on the site.</li>
+        <li>Advertising rates and terms are published on our <a href="/advertise/">advertising page</a>.</li>
+      </ul>
+
+      <h2>Guest Contributions</h2>
+      <p>
+        Guest articles must be original and unpublished elsewhere. We review every submission
+        before publication and may edit for accuracy, clarity, length and safety; significant
+        changes are agreed with the author first. The full guidelines are on
+        <a href="/write-for-us/">Write for Us</a>.
+      </p>
+
+      <h2>Corrections and Updates</h2>
+      <p>
+        If you find an error, email <a href={`mailto:${EMAIL}`}>{EMAIL}</a> with the article link
+        and what needs fixing. We review every report. When we change an article in a way that
+        matters to the reader, the article shows the date it was updated.
+      </p>
+
+      <h2>Links</h2>
+      <p>
+        Links in our articles point to sources and further reading we consider useful to the
+        reader. A link to a company or product is not an endorsement of it.
+      </p>
+    </div>
+    <PageAside />
+  </div>
+</BaseLayout>

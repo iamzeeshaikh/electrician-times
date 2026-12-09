@@ -3,32 +3,46 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from '../components/ArticleCard.astro';
 import NewsletterBox from '../components/NewsletterBox.astro';
 import JsonLd from '../components/JsonLd.astro';
-import { getPublishedPosts, categories, categoryDescription } from '../utils/content';
+import { getPublishedPosts, postUrl, formatDate, excerpt } from '../utils/content';
+import { SECTIONS, sectionOf, sectionUrl, getSection } from '../utils/sections';
 import { SITE_NAME, SITE_URL, HOME_TITLE, SITE_DESCRIPTION, SITE_LOGO, absoluteUrl } from '../utils/site';
 
 const posts = await getPublishedPosts();
-const featured = posts.find((p) => p.data.featuredImage) ?? posts[0];
-const latest = posts.filter((p) => p !== featured).slice(0, 9);
-const featuredCat = featured.data.primaryCategory || featured.data.categories[0];
-const totalPosts = posts.length;
-const totalCategories = categories.filter((c) => c.postCount > 0).length;
+const lead = posts.find((p) => p.data.featuredImage) ?? posts[0];
+const rest = posts.filter((p) => p !== lead);
+const secondary = rest.slice(0, 3);
+const latest = rest.slice(3, 11);
+const onTop = new Set([lead, ...secondary].map((p) => p.data.slug));
+const leadSection = getSection(sectionOf(lead));
 
-const FEATURED_SECTIONS = [
-  { slug: 'electrical', title: 'Electrical Fundamentals' },
-  { slug: 'electricial-safety', title: 'Electrical Safety' },
-  { slug: 'installing', title: 'Wiring & Installation' },
-  { slug: 'device', title: 'Devices & Equipment' },
-];
-
-const sections = FEATURED_SECTIONS.map((s) => ({
+const sectionBlocks = SECTIONS.map((s) => ({
   ...s,
-  posts: posts.filter((p) => p.data.categories.includes(s.slug)).slice(0, 3),
+  posts: posts.filter((p) => sectionOf(p) === s.slug && !onTop.has(p.data.slug)).slice(0, 4),
 })).filter((s) => s.posts.length > 0);
 
-const topCategories = [...categories]
-  .filter((c) => c.postCount >= 3 && c.slug !== 'uncategorized' && c.slug !== 'blog')
-  .sort((a, b) => b.postCount - a.postCount)
-  .slice(0, 8);
+const shownInBlocks = new Set(sectionBlocks.flatMap((s) => s.posts.map((p) => p.data.slug)));
+const moreStories = rest
+  .slice(11)
+  .filter((p) => !shownInBlocks.has(p.data.slug))
+  .slice(0, 6);
+
+const TOOLS = [
+  {
+    href: '/tools/voltage-drop-calculator/',
+    name: 'Voltage Drop Calculator',
+    text: 'Check the drop on a run before you pull wire, by conductor size, length and load.',
+  },
+  {
+    href: '/tools/wire-size-calculator/',
+    name: 'Wire Size Calculator',
+    text: 'Find a conductor size for the load, distance and allowable voltage drop.',
+  },
+  {
+    href: '/tools/conduit-fill-calculator/',
+    name: 'Conduit Fill Calculator',
+    text: 'See how many conductors fit a raceway and what percentage of fill you are at.',
+  },
+];
 
 const schema = [
   {
@@ -59,88 +73,103 @@ const schema = [
   description={SITE_DESCRIPTION}
   canonical="/"
 >
-  <div class="hero">
-    <div class="container hero-inner">
-      <div>
-        <span class="kicker">The Electrical Trade, Explained</span>
-        <h1>Practical Guides for Electricians &amp; Homeowners</h1>
-        <p>
-          Wiring, cables, sockets, protective devices, tools and safety — clear, technical
-          articles written for electricians, technicians, students and hands-on homeowners.
-        </p>
-        <div class="hero-actions">
-          <a class="button" href="/category/electricial-safety/">Electrical Safety Guides</a>
-          <a class="button ghost" href="/sitemap/">Browse All Articles</a>
-        </div>
-        <div class="hero-stats">
-          <div class="stat"><b>{totalPosts}+</b><span>In-depth articles</span></div>
-          <div class="stat"><b>{totalCategories}</b><span>Topic categories</span></div>
-          <div class="stat"><b>Safety-first</b><span>Editorial policy</span></div>
-        </div>
-      </div>
-      <a class="hero-card" href={`/${featured.data.slug}/`}>
-        <span class="hero-card-label">Latest</span>
-        <img
-          src={featured.data.featuredImage}
-          alt=""
-          width={featured.data.featuredImageWidth || 740}
-          height={featured.data.featuredImageHeight || 462}
-          fetchpriority="high"
-          decoding="async"
-        />
-        <span class="hero-card-body">
-          {featuredCat && <span class="cat-pill">{categories.find((c) => c.slug === featuredCat)?.name ?? featuredCat}</span>}
-          <h2>{featured.data.title}</h2>
-        </span>
-      </a>
-    </div>
-  </div>
-
   <div class="container">
-    <div class="section-head">
-      <h2>Latest Articles</h2>
-      <a class="more" href="/category/blog/">All articles →</a>
-    </div>
-    <ul class="card-grid">
-      {latest.map((p, i) => (
-        <li style="list-style:none">
-          <ArticleCard post={p} eager={i < 3} />
-        </li>
-      ))}
-    </ul>
+    <div class="front-top">
+      <article class="story lead-story">
+        <a href={postUrl(lead)} class="thumb" tabindex="-1" aria-hidden="true">
+          <img
+            src={lead.data.featuredImage}
+            alt=""
+            width={lead.data.featuredImageWidth || 740}
+            height={lead.data.featuredImageHeight || 462}
+            fetchpriority="high"
+            decoding="async"
+          />
+        </a>
+        <h2><a href={postUrl(lead)}>{lead.data.title}</a></h2>
+        <p class="summary">{excerpt(lead, 240)}</p>
+        <p class="meta">
+          <a href={sectionUrl(leadSection.slug)}>{leadSection.name}</a><span class="sep" aria-hidden="true">|</span>By {lead.data.author}<span class="sep" aria-hidden="true">|</span><time datetime={lead.data.publishDate.toISOString()}>{formatDate(lead.data.publishDate)}</time>
+        </p>
+      </article>
 
-    <div class="section-head">
-      <h2>Browse by Topic</h2>
-    </div>
-    <ul class="card-grid">
-      {topCategories.map((c) => (
-        <li style="list-style:none">
-          <a class="category-card" href={`/category/${c.slug}/`}>
-            <h3>{c.name}</h3>
-            <p>{categoryDescription(c.slug)}</p>
-            <span class="count">{c.postCount} article{c.postCount === 1 ? '' : 's'}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+      <div class="second-col">
+        {secondary.map((p) => (
+          <ArticleCard post={p} variant="text" />
+        ))}
+      </div>
 
-    {sections.map((s) => (
-      <section>
-        <div class="section-head">
-          <h2>{s.title}</h2>
-          <a class="more" href={`/category/${s.slug}/`}>More →</a>
-        </div>
-        <ul class="card-grid">
-          {s.posts.map((p) => (
-            <li style="list-style:none">
-              <ArticleCard post={p} showExcerpt={false} />
+      <aside class="latest-col" aria-labelledby="latest-h">
+        <h2 id="latest-h">Latest</h2>
+        <ol class="latest-list">
+          {latest.map((p) => (
+            <li>
+              <a href={postUrl(p)}>{p.data.title}</a>
+              <p class="meta"><time datetime={p.data.publishDate.toISOString()}>{formatDate(p.data.publishDate)}</time></p>
             </li>
+          ))}
+        </ol>
+      </aside>
+    </div>
+
+    <section class="tools-strip" aria-labelledby="tools-h">
+      <div>
+        <h2 id="tools-h"><a href="/tools/">Calculators</a></h2>
+        <a class="all" href="/tools/">All calculators</a>
+      </div>
+      {TOOLS.map((t) => (
+        <div>
+          <h3><a href={t.href}>{t.name}</a></h3>
+          <p>{t.text}</p>
+        </div>
+      ))}
+    </section>
+
+    <div class="section-grid">
+      {sectionBlocks.map((s, i) => (
+        <section class:list={['section-block', { wide: i === sectionBlocks.length - 1 && sectionBlocks.length % 3 === 1 }]} aria-labelledby={`sec-${s.slug}`}>
+          <div class="rubric">
+            <h2 id={`sec-${s.slug}`}><a href={sectionUrl(s.slug)}>{s.name}</a></h2>
+            <a class="more" href={sectionUrl(s.slug)}>More</a>
+          </div>
+          <ArticleCard post={s.posts[0]} variant="top" class="top" showSection={false} />
+          {s.posts.length > 1 && (
+            <ul class="headlines">
+              {s.posts.slice(1).map((p) => (
+                <li><a href={postUrl(p)}>{p.data.title}</a></li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+    </div>
+
+    <div class="front-bottom">
+      <section aria-labelledby="more-h">
+        <div class="rubric"><h2 id="more-h">More Stories</h2><a class="more" href="/sitemap/">All articles</a></div>
+        <ul class="story-list">
+          {moreStories.map((p) => (
+            <li><ArticleCard post={p} variant="row" /></li>
           ))}
         </ul>
       </section>
-    ))}
-
-    <NewsletterBox />
+      <aside aria-label="Subscribe and advertise">
+        <NewsletterBox />
+        <div class="box">
+          <h2>Advertise With Us</h2>
+          <p>
+            Sponsored articles and newsletter sponsorship for companies that make, sell or support
+            electrical work. Every sponsored piece is labeled.
+          </p>
+          <p><a class="button ghost" href="/advertise/">Rates and Details</a></p>
+        </div>
+        <div class="box">
+          <h2>Write for Us</h2>
+          <p>Electricians, engineers and trade suppliers can pitch a practical, original article.</p>
+          <p><a href="/write-for-us/">Contributor guidelines</a></p>
+        </div>
+      </aside>
+    </div>
   </div>
   <JsonLd data={schema} />
 </BaseLayout>

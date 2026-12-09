@@ -17,9 +17,11 @@ export interface Props {
   publishDate?: Date;
   modifiedDate?: Date;
   author?: string;
+  /** Newspaper section of the current page, for the active nav item. */
+  section?: string;
 }
 
-const props = Astro.props;
+const { section, ...props } = Astro.props;
 ---
 
 <!doctype html>
@@ -28,10 +30,12 @@ const props = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#1f3b52" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="preload" href="/fonts/frank-ruhl-libre-latin.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="google-site-verification" content="MECLW4waJXkVNOic9o-o4UO64pVKdsZerej_Yu7ydEI" />
     <SeoHead {...props} />
     <slot name="head" />
@@ -45,7 +49,7 @@ const props = Astro.props;
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
-    <Header />
+    <Header section={section} />
     <main id="main-content">
       <slot />
     </main>

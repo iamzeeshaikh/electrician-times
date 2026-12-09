@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import PageAside from '../components/PageAside.astro';
+import FaqSection from '../components/FaqSection.astro';
+import { getPublishedPosts } from '../utils/content';
+import { SECTIONS, sectionUrl } from '../utils/sections';
+
+const posts = await getPublishedPosts();
+const EMAIL = 'admin@electriciantimes.com';
+const mailto = `mailto:${EMAIL}?subject=${encodeURIComponent('Advertising inquiry, Electrician Times')}&body=${encodeURIComponent('Company:\nWebsite:\nWhat you would like to run (sponsored article / newsletter sponsorship):\nProposed topic:\nTiming:\n')}`;
+
+const faq = [
+  {
+    question: 'How much does a sponsored article cost?',
+    answer:
+      'Sponsored articles start at $250. The final price depends on length and on what the article involves; we confirm it by email before any work starts.',
+  },
+  {
+    question: 'Will the article be labeled as sponsored?',
+    answer:
+      'Yes. Sponsored articles carry a sponsored label on the article page with the sponsor named. This is part of our editorial standards and is not optional.',
+  },
+  {
+    question: 'What topics do you accept?',
+    answer:
+      'Topics must be relevant to electrical work or the electrical trade: products, tools, equipment, software, training, services and projects that electricians, contractors, engineers or their customers would find useful. We do not accept casino, adult, crypto, pharmaceutical or other off-topic content.',
+  },
+  {
+    question: 'Can I send my own article?',
+    answer:
+      'Yes. Send a finished draft or a topic and outline. Every sponsored article is reviewed for accuracy and safety and edited to our style before it is published.',
+  },
+  {
+    question: 'How much is newsletter sponsorship?',
+    answer: 'Newsletter sponsorship is priced on request. Email us with your company, timing and what you would like to promote.',
+  },
+];
+---
+
+<BaseLayout
+  title="Advertise With Electrician Times"
+  description="Sponsored articles from $250 and newsletter sponsorship for brands that serve the electrical trade. Sponsored content is labeled and must be relevant to electrical work."
+  canonical="/advertise/"
+>
+  <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Advertise' }]} />
+  <div class="container page-layout">
+    <div class="page-body">
+      <h1>Advertise With Electrician Times</h1>
+      <p class="standfirst">
+        Electrician Times publishes only about electrical work, so a sponsored article here sits
+        among {posts.length} articles on wiring, code and safety, tools, contracting and solar and EV,
+        read by people who work in the trade or hire it.
+      </p>
+
+      <h2>Options and Rates</h2>
+      <table class="rate-table">
+        <thead>
+          <tr><th scope="col">Option</th><th scope="col">What it is</th><th scope="col">Price</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Sponsored article</td>
+            <td>An article about your product, service, project or expertise, edited to our standards and published in the section it belongs to, labeled as sponsored.</td>
+            <td>From $250</td>
+          </tr>
+          <tr>
+            <td>Newsletter sponsorship</td>
+            <td>A sponsor mention in our newsletter to readers who follow new articles.</td>
+            <td>On request</td>
+          </tr>
+        </tbody>
+      </table>
+      <p><a class="button" href={mailto}>Email {EMAIL}</a></p>
+
+      <h2>Who Should Advertise</h2>
+      <p>
+        Companies whose customers are electricians, contractors, engineers or the people who hire
+        them: manufacturers and distributors of electrical equipment, tool and test-equipment makers,
+        software for contractors, training and licensing providers, and solar, storage and EV
+        charging companies. Electrical contractors writing about their own projects are welcome too.
+      </p>
+
+      <h2>What a Sponsored Article Includes</h2>
+      <ul>
+        <li>Publication in the most relevant section: {SECTIONS.map((s, i) => <>{i > 0 && ', '}<a href={sectionUrl(s.slug)}>{s.name}</a></>)}.</li>
+        <li>A sponsored label on the article, with your company named.</li>
+        <li>Editing for accuracy, clarity and safety before it goes live, and a link to your website.</li>
+        <li>Inclusion in our sitemap, RSS feed and site search, like every other article.</li>
+      </ul>
+
+      <h2>Our Rules</h2>
+      <ul>
+        <li>Sponsored content is always labeled. We do not publish paid articles disguised as editorial.</li>
+        <li>It must be relevant to electrical work or the trade. Off-topic pitches are declined.</li>
+        <li>It must meet our <a href="/editorial-standards/">editorial standards</a>, including the safety rules. We may edit or decline any submission.</li>
+      </ul>
+
+      <h2>How to Book</h2>
+      <ol>
+        <li>Email <a href={mailto}>{EMAIL}</a> with your company, website and the topic you have in mind.</li>
+        <li>We confirm whether it fits, the price and a publication date.</li>
+        <li>You send the draft (or we agree the outline first), we edit it, and it is published with the sponsored label.</li>
+      </ol>
+
+      <FaqSection faq={faq} title="Advertising Questions" />
+    </div>
+    <PageAside />
+  </div>
+</BaseLayout>
