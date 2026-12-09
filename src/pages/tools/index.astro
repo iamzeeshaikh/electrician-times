@@ -1,0 +1,91 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import JsonLd from '../../components/JsonLd.astro';
+import { absoluteUrl } from '../../utils/site';
+import '../../styles/tools.css';
+
+const tools = [
+  {
+    name: 'Voltage Drop Calculator',
+    href: '/tools/voltage-drop-calculator/',
+    text: 'Volts lost and percent drop on single- and three-phase circuits, copper or aluminum, AWG or mm², feet or meters. Compares the result with the NEC 3% branch and 5% total recommendations.',
+    use: 'Long runs to garages, sheds, pumps and subpanels.',
+  },
+  {
+    name: 'Wire Size Calculator',
+    href: '/tools/wire-size-calculator/',
+    text: 'The smallest conductor that satisfies both NEC Table 310.16 ampacity and your voltage-drop limit, with 60, 75 and 90 °C columns, the 240.4(D) small-conductor caps and the 125% continuous-load rule.',
+    use: 'Choosing wire for a new circuit or feeder.',
+  },
+  {
+    name: 'Conduit Fill Calculator',
+    href: '/tools/conduit-fill-calculator/',
+    text: 'Fill percentage for EMT and PVC Schedule 40 with THHN/THWN-2 conductors, checked against the 53%, 31% and 40% limits, plus the smallest trade size that passes.',
+    use: 'Planning raceways and pulls before you buy pipe.',
+  },
+];
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'CollectionPage',
+  name: 'Free Electrical Calculators',
+  url: absoluteUrl('/tools/'),
+  mainEntity: {
+    '@type': 'ItemList',
+    itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: absoluteUrl(t.href) })),
+  },
+};
+---
+
+<BaseLayout
+  title="Free Electrical Calculators: Voltage Drop, Wire Size, Conduit Fill"
+  description="Free electrical calculators built on 2023 NEC tables: voltage drop, wire size (ampacity plus drop) and conduit fill for EMT and PVC conduit."
+  canonical="/tools/"
+>
+  <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Calculators' }]} />
+  <div class="etc container">
+    <header class="etc-head">
+      <h1>Electrical Calculators</h1>
+      <p>
+        Three free calculators for the sums electricians and careful DIYers do most often. Each one runs in your
+        browser, shows the formula it used, and is built from the 2023 National Electrical Code tables.
+      </p>
+    </header>
+
+    <ul class="etc-list">
+      {tools.map((t) => (
+        <li>
+          <h2><a href={t.href}>{t.name}</a></h2>
+          <div>
+            <p>{t.text}</p>
+            <p><strong>Use it for:</strong> {t.use}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="etc-body">
+      <h2>How These Calculators Work</h2>
+      <p>
+        The data behind every result comes straight from the code book: conductor areas from Chapter 9, Table 8;
+        ampacities from Table 310.16; conduit areas from Chapter 9, Table 4; and wire areas from Chapter 9,
+        Table 5. Voltage drop uses the circular-mil method taught for licensing exams. Each page lists its
+        assumptions, so you can see where a real installation might need more, such as derating for heat or
+        crowded raceways.
+      </p>
+      <p>
+        They are planning tools. Local amendments, the code edition your area has adopted and the authority
+        having jurisdiction always have the final say, and a licensed electrician should check any design
+        before it is installed. If you want the background first, start with our guide to
+        <a href="/how-to-calculate-wire-cross-section/">calculating wire cross-section</a>.
+      </p>
+      <h2>Link to the Calculators</h2>
+      <p>
+        Teachers, forums and contractors are welcome to link to any calculator here. Link to the individual
+        page, so readers land on the tool they need.
+      </p>
+    </div>
+  </div>
+  <JsonLd data={schema} />
+</BaseLayout>

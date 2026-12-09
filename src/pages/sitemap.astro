@@ -51,6 +51,14 @@ const groups = [...byCat.entries()].sort((a, b) => b[1].length - a[1].length);
     <ul>
       {SECTIONS.map((s) => <li><a href={sectionUrl(s.slug)}>{s.name}</a></li>)}
     </ul>
+    <h2>Calculators</h2>
+    <ul>
+      <li><a href="/tools/">Electrical Calculators</a></li>
+      <li><a href="/tools/voltage-drop-calculator/">Voltage Drop Calculator</a></li>
+      <li><a href="/tools/wire-size-calculator/">Wire Size Calculator</a></li>
+      <li><a href="/tools/conduit-fill-calculator/">Conduit Fill Calculator</a></li>
+    </ul>
+
     <h2>Categories</h2>
     <ul>
       {usedCategories.map((c) => (

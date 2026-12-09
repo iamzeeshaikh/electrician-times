@@ -1,0 +1,369 @@
+---
+import ToolPage from '../../components/tools/ToolPage.astro';
+import { AWG_SIZES, MM2_SIZES, K } from '../../lib/electrical/nec2023.js';
+import { voltageDrop, awgBySize } from '../../lib/electrical/calc.js';
+
+const fmt = (n: number, d = 2) => n.toFixed(d);
+
+// Default state rendered on the server so the result box is filled before any script runs.
+const def = voltageDrop({ phase: 'single', material: 'copper', cmil: awgBySize('12')!.cmil, lengthFt: 50, amps: 20, volts: 120 })!;
+
+// Reference table: volts dropped per 100 ft one-way at 10 A, single phase, by size and metal.
+const tableSizes = ['14', '12', '10', '8', '6', '4', '2', '1/0', '2/0', '4/0', '250', '500'];
+const tableRows = tableSizes.map((s) => {
+  const r = awgBySize(s)!;
+  const cu = voltageDrop({ phase: 'single', material: 'copper', cmil: r.cmil, lengthFt: 100, amps: 10, volts: 120 })!;
+  const al = s === '14' ? null : voltageDrop({ phase: 'single', material: 'aluminum', cmil: r.cmil, lengthFt: 100, amps: 10, volts: 120 })!;
+  return { label: r.label, cmil: r.cmil, cu: cu.vd, al: al?.vd ?? null };
+});
+
+const faq = [
+  {
+    question: 'What is an acceptable voltage drop for a branch circuit?',
+    answer:
+      'The NEC informational note to 210.19(A) suggests sizing branch-circuit conductors so the drop at the farthest outlet stays at or below 3 percent, with no more than 5 percent total across the feeder and branch circuit together. These notes are recommendations for reasonable efficiency, not enforceable rules, unless your state or city has adopted them as an amendment.',
+  },
+  {
+    question: 'Is the 3 percent voltage drop rule a code requirement?',
+    answer:
+      'Not in the general NEC. The 3 and 5 percent figures sit in informational notes, which explain the code but do not carry its weight. A few sections do make voltage drop mandatory, such as 647.4(D) for sensitive electronic equipment and 695.7 for fire pump circuits, and some energy codes add their own limits. Check with your AHJ.',
+  },
+  {
+    question: 'Should I use one-way length or round-trip length?',
+    answer:
+      'Enter the one-way distance from the panel or source to the load. The formula already doubles it for single-phase circuits with the factor of 2, because current flows out on one conductor and back on the other. Entering the round-trip distance would double-count the run.',
+  },
+  {
+    question: 'Why does a three-phase circuit use 1.732 instead of 2?',
+    answer:
+      'In a balanced three-phase circuit the currents in the three lines are 120 degrees apart, so the line-to-line drop works out to the square root of 3 (about 1.732) times the drop in one conductor, rather than the full 2 used for a single-phase out-and-back loop.',
+  },
+  {
+    question: 'Where does the K value of 12.9 come from?',
+    answer:
+      'K is the resistance of a conductor one circular mil in area and one foot long. Using the DC resistance values in NEC Chapter 9, Table 8 at 75 °C, copper works out to roughly 12.9 ohm-cmil per foot and aluminum to roughly 21.2. They are approximations that hold well for conductors up to about 1/0 AWG and remain close for larger sizes on resistive loads.',
+  },
+  {
+    question: 'Does this calculator account for power factor and reactance?',
+    answer:
+      'No. It uses conductor resistance only, which is accurate for resistive loads such as heaters and lighting and for smaller conductors. For large conductors in steel conduit or for motor loads with a low power factor, use the effective impedance values in NEC Chapter 9, Table 9, which give a somewhat higher drop.',
+  },
+  {
+    question: 'What happens when voltage drop is too high?',
+    answer:
+      'Motors run hotter and draw more current, compressors struggle to start, LED drivers may flicker or shut off, and resistive heaters lose output with the square of the voltage. The wire itself also wastes energy as heat. Upsizing the conductor is the usual fix.',
+  },
+  {
+    question: 'How do I reduce voltage drop on a long run?',
+    answer:
+      'Use a larger conductor, switch from aluminum to copper of the same size, shorten the route, or move the load to a higher voltage. A 240 V circuit carrying the same power as a 120 V circuit draws half the current, so its drop in volts halves and its percentage drop falls to a quarter.',
+  },
+  {
+    question: 'Can I use this calculator for metric (mm²) cable?',
+    answer:
+      'Yes. Pick the mm² option and the calculator converts the cross-section to circular mils (1 mm² is about 1,973.5 cmil) and lengths in meters to feet. Countries using IEC cables have their own limits, so compare the result against your national wiring rules rather than the NEC notes.',
+  },
+  {
+    question: 'Is voltage drop calculated at full breaker rating or actual load?',
+    answer:
+      'Use the current the load actually draws. Designers often check at the breaker rating for a worst case, but the NEC notes talk about the load the circuit serves. If you are unsure what a circuit will carry later, checking at 80 percent of the breaker size is a sensible middle ground.',
+  },
+  {
+    question: 'Does temperature change the result?',
+    answer:
+      'Yes. Resistance rises as copper and aluminum warm up. The K values here assume a conductor temperature of 75 °C, which is conservative for most lightly loaded circuits. A cool conductor will drop slightly less than the figure shown.',
+  },
+  {
+    question: 'When should I call an electrician about voltage drop?',
+    answer:
+      'Call a licensed electrician if lights dim when large appliances start, if a detached garage or shop sees low voltage under load, or before running any new feeder or long branch circuit. They will measure voltage under load, check connections, and size the wire to both the code and your local amendments.',
+  },
+];
+---
+
+<ToolPage
+  title="Voltage Drop Calculator"
+  seoTitle="Voltage Drop Calculator (NEC 2023, AWG and mm²)"
+  description="Free voltage drop calculator for single- and three-phase circuits, copper or aluminum, AWG or mm². Shows volts lost and % drop vs NEC 3%/5% guidance."
+  path="/tools/voltage-drop-calculator/"
+  appName="Voltage Drop Calculator"
+  appDescription="Calculates voltage drop and percent drop for single-phase and three-phase circuits using copper or aluminum conductors in AWG/kcmil or mm² sizes."
+  faq={faq}
+  modified="2026-12-09"
+>
+  <Fragment slot="intro">
+    <p>
+      Enter the circuit details and the result updates as you type. The calculator uses the circular-mil
+      method with NEC Chapter 9, Table 8 conductor sizes and compares the drop with the 3% branch-circuit and
+      5% total recommendations.
+    </p>
+  </Fragment>
+
+  <form slot="tool" class="etc-tool" id="vd-form" novalidate onsubmit="return false">
+    <div class="etc-form">
+      <div class="etc-row">
+        <fieldset>
+          <legend>System</legend>
+          <div class="etc-choice">
+            <label><input type="radio" name="phase" value="single" checked /><span>Single-phase</span></label>
+            <label><input type="radio" name="phase" value="three" /><span>Three-phase</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Conductor</legend>
+          <div class="etc-choice">
+            <label><input type="radio" name="material" value="copper" checked /><span>Copper</span></label>
+            <label><input type="radio" name="material" value="aluminum" /><span>Aluminum</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="etc-row">
+        <div class="etc-field">
+          <label for="vd-size">Wire size</label>
+          <div class="etc-inline">
+            <select id="vd-size" name="size">
+              {AWG_SIZES.map((s) => (
+                <option value={s.size} selected={s.size === '12'} data-cu-only={s.al ? undefined : 'true'}>{s.label}</option>
+              ))}
+            </select>
+            <select id="vd-size-mm2" name="sizemm2" hidden>
+              {MM2_SIZES.map((m) => <option value={m} selected={m === 2.5}>{m} mm²</option>)}
+            </select>
+            <select id="vd-sizesys" name="sizesys" aria-label="Size system">
+              <option value="awg" selected>AWG</option>
+              <option value="mm2">mm²</option>
+            </select>
+          </div>
+        </div>
+        <div class="etc-field">
+          <label for="vd-length">One-way length</label>
+          <div class="etc-inline">
+            <input id="vd-length" name="length" type="number" inputmode="decimal" min="0" step="any" value="50" />
+            <select id="vd-unit" name="unit" aria-label="Length unit">
+              <option value="ft" selected>ft</option>
+              <option value="m">m</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="etc-row">
+        <div class="etc-field">
+          <label for="vd-amps">Load current (A)</label>
+          <input id="vd-amps" name="amps" type="number" inputmode="decimal" min="0" step="any" value="20" />
+        </div>
+        <div class="etc-field">
+          <label for="vd-volts">Source voltage (V)</label>
+          <input id="vd-volts" name="volts" type="number" inputmode="decimal" min="1" step="any" value="120" list="vd-volt-list" />
+          <datalist id="vd-volt-list">
+            <option value="120"></option><option value="208"></option><option value="230"></option>
+            <option value="240"></option><option value="277"></option><option value="400"></option><option value="480"></option>
+          </datalist>
+          <small>Line-to-line voltage for three-phase.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="etc-result" aria-live="polite">
+      <h2>Result</h2>
+      <dl class="etc-figures">
+        <div><dt>Voltage drop</dt><dd class="etc-big" id="vd-out-v">{fmt(def.vd)} V</dd></div>
+        <div><dt>Percent drop</dt><dd class="etc-big" id="vd-out-pct">{fmt(def.pct)}%</dd></div>
+        <div><dt>Voltage at load</dt><dd id="vd-out-end">{fmt(def.endVolts, 1)} V</dd></div>
+        <div><dt>Conductor area</dt><dd id="vd-out-cmil">6,530 cmil</dd></div>
+      </dl>
+      <div class="etc-bar" aria-hidden="true"><i id="vd-bar" style={`width:${Math.min(def.pct / 10, 1) * 100}%`}></i><b style="left:30%"></b><b style="left:50%"></b></div>
+      <p class="etc-verdict" id="vd-verdict" data-state="warn">
+        Above the 3% branch-circuit recommendation. Acceptable only if the feeder drop keeps the total at or below 5%.
+      </p>
+      <div class="etc-work">
+        <p>Formula used:</p>
+        <p><code id="vd-work">VD = 2 × 12.9 × 20 A × 50 ft ÷ 6,530 cmil = {fmt(def.vd)} V</code></p>
+        <p>Bar scale runs to 10%; marks at 3% and 5%.</p>
+      </div>
+    </div>
+  </form>
+
+  <h2>How the Voltage Drop Formula Works</h2>
+  <p>
+    Every conductor has resistance, and current flowing through resistance loses voltage along the way. The
+    longer and thinner the wire, and the more current it carries, the more voltage disappears before it
+    reaches the load. This calculator uses the circular-mil method that most US electricians learn for
+    their licensing exams:
+  </p>
+  <code class="etc-formula">Single-phase:  VD = 2 × K × I × L ÷ CM
+Three-phase:   VD = 1.732 × K × I × L ÷ CM
+Percent drop = VD ÷ source voltage × 100</code>
+  <ul>
+    <li><strong>K</strong> is the resistance of one circular mil of conductor one foot long: {K.copper} for copper and {K.aluminum} for aluminum at 75 °C.</li>
+    <li><strong>I</strong> is the load current in amps.</li>
+    <li><strong>L</strong> is the one-way length in feet, from the source to the load.</li>
+    <li><strong>CM</strong> is the conductor area in circular mils, taken from NEC Chapter 9, Table 8.</li>
+  </ul>
+  <p>
+    The 2 in the single-phase formula covers the trip out and back. Three-phase circuits use the square root
+    of 3 instead because the three line currents are out of step with each other. If you are not sure which
+    system you have, our guide to <a href="/single-phase-vs-three-phase-power/">telling single-phase from three-phase power</a> walks
+    through the meter, panel and nameplate clues.
+  </p>
+
+  <h2>A Worked Example</h2>
+  <p>
+    Say you are feeding a 20 A load at 120 V in a detached shed 100 feet from the panel, using 12 AWG copper.
+    Work it through step by step:
+  </p>
+  <ol>
+    <li>Find the area of 12 AWG in Table 8: 6,530 circular mils.</li>
+    <li>Multiply 2 × 12.9 × 20 A × 100 ft = 51,600.</li>
+    <li>Divide by the area: 51,600 ÷ 6,530 = 7.90 V.</li>
+    <li>Convert to a percentage: 7.90 ÷ 120 = 6.6%, which leaves about 112 V at the shed.</li>
+  </ol>
+  <p>
+    That is more than double the 3% guidance. Stepping up to 10 AWG (10,380 cmil) brings it to 4.97 V or 4.1%,
+    and 8 AWG (16,510 cmil) gets it down to 3.13 V or 2.6%. Halve the distance to 50 feet and the original
+    12 AWG drops 3.95 V, or 3.3%. Distance is the big lever, which is why short kitchen circuits never need this
+    check and long garage, barn and well-pump runs nearly always do.
+  </p>
+  <p>
+    For a three-phase example, a 50 A load at 208 V on 6 AWG copper 150 feet away gives
+    1.732 × 12.9 × 50 × 150 ÷ 26,240 = 6.39 V, or 3.07%.
+  </p>
+
+  <h2>Copper, Aluminum and the Table Below</h2>
+  <p>
+    Aluminum has about 61% of the conductivity of copper, so the same size aluminum wire drops roughly 64% more
+    voltage. That is why aluminum feeders are usually one or two sizes larger than the copper they replace. The
+    trade-offs go beyond voltage drop, including terminations and oxide, and our article comparing
+    <a href="/aluminum-vs-copper-wiring-differences/">aluminum and copper wiring risks</a> covers them in detail.
+    The table gives a quick feel for the numbers: volts lost per 100 feet of one-way run at 10 A on a
+    single-phase circuit. Scale it in a straight line for other currents and lengths.
+  </p>
+  <div class="etc-table-wrap">
+    <table>
+      <caption>Volts dropped per 100 ft one-way at 10 A, single-phase (K method, 75 °C)</caption>
+      <thead><tr><th scope="col">Size</th><th scope="col">Area (cmil)</th><th scope="col">Copper</th><th scope="col">Aluminum</th></tr></thead>
+      <tbody>
+        {tableRows.map((r) => (
+          <tr><th scope="row">{r.label}</th><td>{r.cmil.toLocaleString('en-US')}</td><td>{fmt(r.cu)} V</td><td>{r.al === null ? 'not listed' : `${fmt(r.al)} V`}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What the NEC Says About Voltage Drop</h2>
+  <p>
+    Informational Note No. 2 to 210.19(A) suggests that branch-circuit conductors be sized to prevent a drop
+    of more than 3% at the farthest outlet, with the feeder and branch circuit together kept at or under 5%.
+    Informational Note No. 2 to 215.2(A) says the same for feeders: 3% on the feeder, 5% overall. The 2023 NEC
+    treats these as recommendations for reasonable efficiency of operation. They are not requirements, and an
+    inspector cannot fail an installation on them alone unless your jurisdiction has written them into a local
+    amendment or an energy code applies.
+  </p>
+  <p>
+    That does not make them optional in practice. A circuit that meets ampacity but drops 7% will run motors
+    hot, trip sensitive electronics and waste energy for its whole life. Treat 3% as the design target and
+    use the <a href="/tools/wire-size-calculator/">wire size calculator</a> when you need the smallest
+    conductor that meets both ampacity and drop at once.
+  </p>
+
+  <h2>Assumptions and Limits</h2>
+  <p>Keep these in mind before you rely on a number from this page:</p>
+  <ul>
+    <li>Resistance only. Inductive reactance is ignored, which slightly underestimates drop on large conductors and motor circuits.</li>
+    <li>Conductor temperature of 75 °C. Lightly loaded wire runs cooler and drops a little less.</li>
+    <li>Balanced load on three-phase circuits. An unbalanced load needs each phase checked separately.</li>
+    <li>Metric sizes are converted to circular mils. If you work to IEC rules, the method in our guide on <a href="/how-to-calculate-wire-cross-section/">calculating wire cross-section</a> may suit you better.</li>
+    <li>Cord sets and extension leads drop voltage too, and they are not part of the fixed wiring the NEC notes address.</li>
+  </ul>
+
+  <h2>When to Call a Licensed Electrician</h2>
+  <p>
+    The calculator tells you what the wire should do on paper. A licensed electrician confirms what it does in
+    the building, measuring voltage under load, finding loose or corroded connections that add their own
+    drop, and checking that the breaker, conductor and terminals all match. If lights dim when the air
+    conditioner starts, if an outbuilding sees low voltage, or if you are planning a new feeder, have someone
+    qualified size it. Our checklist on <a href="/licensed-electricians-for-renovation-safety/">why renovations need a licensed electrician</a>
+    explains what to ask before you hire.
+  </p>
+</ToolPage>
+
+<script>
+  import { voltageDrop, awgBySize, mm2ToCmil, toFeet } from '../../lib/electrical/calc.js';
+  import { K } from '../../lib/electrical/nec2023.js';
+
+  const form = document.getElementById('vd-form') as HTMLFormElement;
+  const $ = (id: string) => document.getElementById(id)!;
+  const sizeAwg = $('vd-size') as HTMLSelectElement;
+  const sizeMm = $('vd-size-mm2') as HTMLSelectElement;
+  const sizeSys = $('vd-sizesys') as HTMLSelectElement;
+  const sizeLabel = document.querySelector('label[for="vd-size"]') as HTMLLabelElement;
+  const num = (name: string) => parseFloat((form.elements.namedItem(name) as HTMLInputElement).value);
+  const radio = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value;
+  const f2 = (n: number, d = 2) => n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  function swapSizeSelect() {
+    const metric = sizeSys.value === 'mm2';
+    sizeAwg.hidden = metric;
+    sizeMm.hidden = !metric;
+    sizeLabel.htmlFor = metric ? 'vd-size-mm2' : 'vd-size';
+  }
+
+  function syncMaterial() {
+    const al = radio('material') === 'aluminum';
+    for (const opt of Array.from(sizeAwg.options)) {
+      if (opt.dataset.cuOnly) opt.disabled = al;
+    }
+    if (al && sizeAwg.selectedOptions[0]?.disabled) sizeAwg.value = '12';
+  }
+
+  function update() {
+    const phase = radio('phase');
+    const material = radio('material');
+    const metric = sizeSys.value === 'mm2';
+    const cmil = metric ? mm2ToCmil(parseFloat(sizeMm.value)) : awgBySize(sizeAwg.value)!.cmil;
+    const length = num('length');
+    const unit = (form.elements.namedItem('unit') as HTMLSelectElement).value;
+    const lengthFt = toFeet(length, unit);
+    const amps = num('amps');
+    const volts = num('volts');
+    const r = voltageDrop({ phase, material, cmil, lengthFt, amps, volts });
+    const verdict = $('vd-verdict');
+    if (!r || !isFinite(length) || !isFinite(amps)) {
+      $('vd-out-v').textContent = '–';
+      $('vd-out-pct').textContent = '–';
+      $('vd-out-end').textContent = '–';
+      verdict.dataset.state = 'warn';
+      verdict.textContent = 'Enter a length, a current and a voltage above zero to see the result.';
+      return;
+    }
+    $('vd-out-v').textContent = `${f2(r.vd)} V`;
+    $('vd-out-pct').textContent = `${f2(r.pct)}%`;
+    $('vd-out-end').textContent = `${f2(r.endVolts, 1)} V`;
+    $('vd-out-cmil').textContent = `${Math.round(cmil).toLocaleString('en-US')} cmil`;
+    ($('vd-bar') as HTMLElement).style.width = `${Math.min(r.pct / 10, 1) * 100}%`;
+    if (r.pct <= 3) {
+      verdict.dataset.state = 'ok';
+      verdict.textContent = 'Within the 3% branch-circuit recommendation (NEC 210.19(A) Informational Note No. 2).';
+    } else if (r.pct <= 5) {
+      verdict.dataset.state = 'warn';
+      verdict.textContent = 'Above the 3% branch-circuit recommendation. Acceptable only if the feeder drop keeps the total at or below 5%.';
+    } else {
+      verdict.dataset.state = 'bad';
+      verdict.textContent = 'Above the 5% total recommendation. Consider a larger conductor, a shorter route or a higher voltage.';
+    }
+    const mult = phase === 'three' ? '1.732' : '2';
+    const lenText = unit === 'm' ? `${f2(lengthFt, 1)} ft (${length} m)` : `${length} ft`;
+    $('vd-work').textContent = `VD = ${mult} × ${K[material as 'copper' | 'aluminum']} × ${amps} A × ${lenText} ÷ ${Math.round(cmil).toLocaleString('en-US')} cmil = ${f2(r.vd)} V`;
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLElement;
+    if (t === sizeSys) swapSizeSelect();
+    if ((t as HTMLInputElement).name === 'material') syncMaterial();
+    update();
+  });
+  syncMaterial();
+  update();
+</script>
