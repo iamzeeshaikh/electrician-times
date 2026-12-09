@@ -1,0 +1,105 @@
+---
+// Shared frame for the calculator pages. Uses the existing BaseLayout and keeps
+// every style scoped under .etc so the site redesign does not collide with it.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumbs from '../Breadcrumbs.astro';
+import JsonLd from '../JsonLd.astro';
+import { SITE_URL, SITE_NAME, SITE_LOGO, absoluteUrl } from '../../utils/site';
+import { NEC_EDITION } from '../../lib/electrical/nec2023.js';
+import '../../styles/tools.css';
+
+export interface Props {
+  title: string;
+  seoTitle: string;
+  description: string;
+  path: string;
+  appName: string;
+  appDescription: string;
+  faq: { question: string; answer: string }[];
+  modified: string;
+}
+
+const { title, seoTitle, description, path, appName, appDescription, faq, modified } = Astro.props;
+const url = absoluteUrl(path);
+
+const appSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: appName,
+  url,
+  description: appDescription,
+  applicationCategory: 'UtilitiesApplication',
+  operatingSystem: 'Any (runs in the browser)',
+  browserRequirements: 'Requires JavaScript',
+  isAccessibleForFree: true,
+  inLanguage: 'en-US',
+  dateModified: modified,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  publisher: {
+    '@type': 'Organization',
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    logo: { '@type': 'ImageObject', url: absoluteUrl(SITE_LOGO) },
+  },
+};
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faq.map((f) => ({
+    '@type': 'Question',
+    name: f.question,
+    acceptedAnswer: { '@type': 'Answer', text: f.answer },
+  })),
+};
+
+const embedSnippet = `<a href="${url}">${appName}</a> from Electrician Times`;
+---
+
+<BaseLayout title={seoTitle} description={description} canonical={path}>
+  <Breadcrumbs items={[{ name: 'Home', href: '/' }, { name: 'Calculators', href: '/tools/' }, { name: title }]} />
+  <div class="etc container">
+    <header class="etc-head">
+      <h1>{title}</h1>
+      <slot name="intro" />
+    </header>
+
+    <slot name="tool" />
+
+    <p class="etc-disclaimer">
+      Estimates only. Results follow the {NEC_EDITION} National Electrical Code tables named on this page,
+      but your local code edition, amendments and the authority having jurisdiction (AHJ) decide what is
+      acceptable on your job. Have a licensed electrician check any design before you install it.
+    </p>
+
+    <article class="etc-body">
+      <slot />
+
+      <section class="etc-faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Frequently Asked Questions</h2>
+        {faq.map((f) => (
+          <details>
+            <summary>{f.question}</summary>
+            <p>{f.answer}</p>
+          </details>
+        ))}
+      </section>
+
+      <section class="etc-embed" aria-labelledby="embed-heading">
+        <h2 id="embed-heading">Embed or Link to This Calculator</h2>
+        <p>
+          The calculator is free to use and free to reference. If it helps your readers, apprentices or
+          customers, link to this page rather than copying the tables, so they always get the current
+          version. You can paste this snippet into a page, forum post or training handout:
+        </p>
+        <pre class="etc-snippet"><code>{embedSnippet}</code></pre>
+        <p>
+          Spotted a number that looks wrong, or want a feature added? <a href="/contact-us/">Tell us through the contact page</a>
+          and we will check it against the code book.
+        </p>
+      </section>
+    </article>
+  </div>
+  <JsonLd data={appSchema} />
+  <JsonLd data={faqSchema} />
+</BaseLayout>

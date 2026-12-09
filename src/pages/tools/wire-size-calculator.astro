@@ -1,0 +1,318 @@
+---
+import ToolPage from '../../components/tools/ToolPage.astro';
+import { AWG_SIZES } from '../../lib/electrical/nec2023.js';
+import { wireSize, explainWireSize } from '../../lib/electrical/calc.js';
+
+const defIn = { amps: 20, volts: 120, phase: 'single', lengthFt: 50, material: 'copper', tempIdx: 1, maxPct: 3, continuous: false };
+const def = wireSize(defIn)!;
+const defWhy = explainWireSize(def, defIn);
+
+const faq = [
+  {
+    question: 'What size wire do I need for a 20 amp circuit?',
+    answer:
+      'For a typical 20 A branch circuit on copper, 12 AWG is the minimum because 240.4(D) limits 12 AWG copper to a 20 A breaker. On runs longer than roughly 50 feet at 120 V with a full 20 A load, voltage drop usually pushes it to 10 AWG.',
+  },
+  {
+    question: 'Why does the calculator sometimes pick a bigger wire than the ampacity table?',
+    answer:
+      'Ampacity only tells you the wire will not overheat. On a long run, the wire can be cool and safe yet still lose too much voltage. The calculator checks both and shows whichever size is larger, with a note saying which check controlled the answer.',
+  },
+  {
+    question: 'Which temperature column should I use, 60, 75 or 90 °C?',
+    answer:
+      'Use the lowest temperature rating among the wire, the breaker and the equipment terminals. Under NEC 110.14(C), circuits of 100 A or less or using 14 through 1 AWG default to 60 °C unless the equipment is marked for 75 °C, which most modern breakers and panels are. The 90 °C column is mainly a starting point for derating, not a final size.',
+  },
+  {
+    question: 'Can I use the 90 °C column for THHN wire?',
+    answer:
+      'You can start ampacity adjustments from the 90 °C value for THHN or THWN-2, for example when correcting for heat or more than three current-carrying conductors. The final ampacity still cannot exceed the 75 °C or 60 °C rating of the terminations the wire lands on.',
+  },
+  {
+    question: 'What is a continuous load and why multiply by 125 percent?',
+    answer:
+      'A continuous load runs at its maximum current for three hours or more, such as an EV charger, a water heater or store lighting. NEC 210.19(A)(1) and 215.2(A)(1) require the conductors to be sized at no less than 125 percent of the continuous load. Tick the box and the calculator applies it for the ampacity check.',
+  },
+  {
+    question: 'Does the 125 percent factor apply to the voltage drop check too?',
+    answer:
+      'No. Voltage drop depends on the current the load actually draws, so the calculator uses the real load for that check and the 125 percent figure only for ampacity.',
+  },
+  {
+    question: 'Why can’t I put 14 AWG copper on a 20 amp breaker if the table says 20 A at 75 °C?',
+    answer:
+      'Section 240.4(D) caps the overcurrent protection for small conductors regardless of the table: 14 AWG copper at 15 A, 12 AWG copper at 20 A, 10 AWG copper at 30 A, 12 AWG aluminum at 15 A and 10 AWG aluminum at 25 A. The calculator applies these caps.',
+  },
+  {
+    question: 'Is aluminum wire allowed for branch circuits?',
+    answer:
+      'Modern AA-8000 series aluminum is permitted and common for feeders and service conductors, typically 6 AWG and larger. Small aluminum branch circuits are rare today and need devices listed for aluminum, so most electricians use copper for 15 and 20 A circuits.',
+  },
+  {
+    question: 'Does the calculator account for ambient temperature and bundled conductors?',
+    answer:
+      'No. Table 310.16 assumes 30 °C ambient and no more than three current-carrying conductors in a raceway or cable. Hot attics, rooftops and conduits with many circuits need the correction factors in 310.15(B) and the adjustment factors in 310.15(C)(1), which reduce ampacity.',
+  },
+  {
+    question: 'What wire size do I need for a subpanel?',
+    answer:
+      'Enter the feeder load in amps, the voltage (usually 240 V single-phase in a house), the distance and the material. For a 100 A subpanel 75 feet away, the calculator returns 3 AWG copper or 1 AWG aluminum on ampacity alone, before any upsizing for drop. Dwelling services and main-power feeders may use the 83 percent rule in 310.12 instead.',
+  },
+  {
+    question: 'Does this work for NM-B (Romex) cable?',
+    answer:
+      'Partly. NM cable must be sized to the 60 °C column under 334.80, even though its conductors are rated 90 °C. Choose 60 °C in the calculator to get an NM-B result.',
+  },
+  {
+    question: 'When should a licensed electrician size the wire instead?',
+    answer:
+      'Always for feeders, services, motor circuits, EV chargers and anything over 100 A, and whenever derating, conduit fill or local amendments apply. The calculator is a planning aid that covers the two most common checks, not a full code review.',
+  },
+];
+---
+
+<ToolPage
+  title="Wire Size Calculator"
+  seoTitle="Wire Size Calculator: Ampacity + Voltage Drop (NEC 2023)"
+  description="Find the right wire gauge from amps, voltage and distance. Checks NEC Table 310.16 ampacity and voltage drop, and shows which one sets the size."
+  path="/tools/wire-size-calculator/"
+  appName="Wire Size Calculator"
+  appDescription="Chooses a conductor size from load current, voltage, length, material and allowed voltage drop, checking NEC Table 310.16 ampacity and voltage drop together."
+  faq={faq}
+  modified="2026-12-09"
+>
+  <Fragment slot="intro">
+    <p>
+      The calculator runs two checks at once: the smallest conductor that carries the load under NEC Table 310.16,
+      and the smallest conductor that keeps voltage drop within your limit. You get the larger of the two and a
+      short reason.
+    </p>
+  </Fragment>
+
+  <form slot="tool" class="etc-tool" id="ws-form" novalidate onsubmit="return false">
+    <div class="etc-form">
+      <div class="etc-row">
+        <fieldset>
+          <legend>System</legend>
+          <div class="etc-choice">
+            <label><input type="radio" name="phase" value="single" checked /><span>Single-phase</span></label>
+            <label><input type="radio" name="phase" value="three" /><span>Three-phase</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Conductor</legend>
+          <div class="etc-choice">
+            <label><input type="radio" name="material" value="copper" checked /><span>Copper</span></label>
+            <label><input type="radio" name="material" value="aluminum" /><span>Aluminum</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="etc-row">
+        <div class="etc-field">
+          <label for="ws-amps">Load current (A)</label>
+          <input id="ws-amps" name="amps" type="number" inputmode="decimal" min="0" step="any" value="20" />
+        </div>
+        <div class="etc-field">
+          <label for="ws-volts">Voltage (V)</label>
+          <input id="ws-volts" name="volts" type="number" inputmode="decimal" min="1" step="any" value="120" list="ws-volt-list" />
+          <datalist id="ws-volt-list">
+            <option value="120"></option><option value="208"></option><option value="240"></option>
+            <option value="277"></option><option value="480"></option>
+          </datalist>
+        </div>
+      </div>
+
+      <div class="etc-row">
+        <div class="etc-field">
+          <label for="ws-length">One-way length</label>
+          <div class="etc-inline">
+            <input id="ws-length" name="length" type="number" inputmode="decimal" min="0" step="any" value="50" />
+            <select id="ws-unit" name="unit" aria-label="Length unit">
+              <option value="ft" selected>ft</option>
+              <option value="m">m</option>
+            </select>
+          </div>
+        </div>
+        <div class="etc-field">
+          <label for="ws-maxpct">Maximum voltage drop (%)</label>
+          <input id="ws-maxpct" name="maxpct" type="number" inputmode="decimal" min="0.1" step="0.1" value="3" />
+        </div>
+      </div>
+
+      <div class="etc-row">
+        <div class="etc-field">
+          <label for="ws-temp">Terminal temperature rating</label>
+          <select id="ws-temp" name="temp">
+            <option value="0">60 °C (NM-B, unmarked terminals)</option>
+            <option value="1" selected>75 °C (most breakers and lugs)</option>
+            <option value="2">90 °C (derating only)</option>
+          </select>
+        </div>
+        <div class="etc-field" style="align-self:center">
+          <label class="etc-check" for="ws-cont">
+            <input id="ws-cont" name="continuous" type="checkbox" />
+            <span>Continuous load (3 hours or more): size ampacity at 125%</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="etc-result" aria-live="polite">
+      <h2>Result</h2>
+      <dl class="etc-figures">
+        <div><dt>Recommended size</dt><dd class="etc-big" id="ws-out-size">{def.result?.label}</dd></div>
+        <div><dt>Drop at that size</dt><dd class="etc-big" id="ws-out-drop">{def.resultDrop?.pct.toFixed(2)}%</dd></div>
+        <div><dt>Ampacity check</dt><dd id="ws-out-amp">{def.ampacitySize?.label}</dd></div>
+        <div><dt>Voltage-drop check</dt><dd id="ws-out-vd">{def.vdSize?.label}</dd></div>
+      </dl>
+      <p class="etc-verdict" id="ws-verdict" data-state="ok">{defWhy}</p>
+      <div class="etc-work">
+        <p id="ws-work">Sized for {def.designAmps} A at the 75 °C column; drop checked at {defIn.amps} A over {defIn.lengthFt} ft.</p>
+        <p>Assumes 30 °C ambient and no more than three current-carrying conductors (no derating).</p>
+      </div>
+    </div>
+  </form>
+
+  <h2>How the Calculator Chooses a Size</h2>
+  <p>
+    Wire sizing has two separate questions, and many sizing charts only answer the first. Will the conductor
+    stay within its temperature rating at this current? And will enough voltage reach the far end? The
+    calculator answers both, in this order:
+  </p>
+  <ol>
+    <li>It sets the design current: your load, or 125% of it when you tick the continuous-load box.</li>
+    <li>It walks up NEC Table 310.16 in the column you chose and stops at the first size whose ampacity meets the design current, after applying the small-conductor limits in 240.4(D).</li>
+    <li>It calculates voltage drop for every size with the circular-mil formula and stops at the first one within your limit.</li>
+    <li>It reports whichever of those two sizes is larger, and tells you which check controlled the answer.</li>
+  </ol>
+  <p>The voltage-drop step uses the same math as our <a href="/tools/voltage-drop-calculator/">voltage drop calculator for single- and three-phase circuits</a>:</p>
+  <code class="etc-formula">Single-phase:  VD = 2 × K × I × L ÷ CM
+Three-phase:   VD = 1.732 × K × I × L ÷ CM
+K = 12.9 (copper) or 21.2 (aluminum), L = one-way feet, CM = circular mils</code>
+
+  <h2>Two Worked Examples</h2>
+  <h3>A 20 A circuit to a garage 50 feet away</h3>
+  <p>
+    At 120 V with copper and 75 °C terminals, Table 310.16 lists 12 AWG at 25 A, but 240.4(D) caps it at 20 A,
+    which still covers the load. So ampacity says 12 AWG. The drop on 12 AWG is
+    2 × 12.9 × 20 × 50 ÷ 6,530 = 3.95 V, or 3.29%, just over a 3% target. 10 AWG drops
+    2 × 12.9 × 20 × 50 ÷ 10,380 = 2.49 V, or 2.07%, so the answer is 10 AWG and voltage drop is the reason.
+    You would still protect it with a 20 A breaker; a larger wire on a smaller breaker is always allowed.
+  </p>
+  <h3>A 100 A three-phase feeder 500 feet long</h3>
+  <p>
+    At 480 V in aluminum, 1 AWG carries 100 A in the 75 °C column. Over 500 feet it drops
+    1.732 × 21.2 × 100 × 500 ÷ 83,690 = 21.9 V, or 4.57%. Moving up through 1/0 (3.62%) to 2/0 gives
+    13.8 V, or 2.87%. The result is 2/0 aluminum, two sizes above the ampacity minimum. Feeders this long
+    are where copper versus aluminum becomes a real cost decision, and our comparison of
+    <a href="/aluminum-vs-copper-wiring-differences/">copper and aluminum wiring</a> covers the termination rules
+    that go with it.
+  </p>
+
+  <h2>NEC Table 310.16 Ampacities Used</h2>
+  <p>
+    These are the allowable ampacities from Table 310.16 of the 2023 NEC for insulated conductors rated up to
+    2000 V, with not more than three current-carrying conductors in a raceway, cable or earth, at an ambient
+    of 30 °C (86 °F). Values marked with an asterisk are further limited by 240.4(D).
+  </p>
+  <div class="etc-table-wrap">
+    <table>
+      <caption>NEC 2023 Table 310.16 (excerpt), amperes</caption>
+      <thead>
+        <tr><th scope="col">Size</th><th scope="col">Cu 60 °C</th><th scope="col">Cu 75 °C</th><th scope="col">Cu 90 °C</th><th scope="col">Al 60 °C</th><th scope="col">Al 75 °C</th><th scope="col">Al 90 °C</th></tr>
+      </thead>
+      <tbody>
+        {AWG_SIZES.map((r) => {
+          const cuStar = ['14', '12', '10'].includes(r.size) ? '*' : '';
+          const alStar = ['12', '10'].includes(r.size) ? '*' : '';
+          return (
+            <tr>
+              <th scope="row">{r.label}</th>
+              {r.cu.map((v) => <td>{v}{cuStar}</td>)}
+              {r.al ? r.al.map((v) => <td>{v}{alStar}</td>) : <><td>–</td><td>–</td><td>–</td></>}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    * Maximum overcurrent protection: 14 AWG Cu 15 A, 12 AWG Cu 20 A, 10 AWG Cu 30 A, 12 AWG Al 15 A, 10 AWG Al 25 A.
+  </p>
+
+  <h2>Picking the Right Temperature Column</h2>
+  <p>
+    The column is set by the weakest link, not by the wire. Section 110.14(C) says that circuits rated 100 A or
+    less, or using 14 through 1 AWG conductors, are limited to the 60 °C column unless the equipment is listed
+    and marked for 75 °C. Most breakers, panelboards and meter sockets sold today carry a 60/75 °C marking, so
+    75 °C is the usual choice. NM-B cable is the main exception: 334.80 holds it to 60 °C. The 90 °C column
+    is only useful as a starting point when you need to derate for heat or bundling, which you can read more
+    about in our guide to <a href="/understanding-circuit-breakers-types-and-functions/">how circuit breakers protect conductors</a>.
+  </p>
+
+  <h2>What This Calculator Leaves Out</h2>
+  <p>It handles the common case well. It does not cover:</p>
+  <ul>
+    <li>Ambient temperature correction (310.15(B)) for attics, rooftops or boiler rooms.</li>
+    <li>Adjustment for more than three current-carrying conductors in one raceway (310.15(C)(1)).</li>
+    <li>Motor circuits, which are sized from the full-load current tables in Article 430, not the nameplate.</li>
+    <li>The 83% rule for dwelling services and main feeders in 310.12.</li>
+    <li>Parallel conductors, equipment grounding conductor sizing (Table 250.122) and conduit fill. For the last one, use the <a href="/tools/conduit-fill-calculator/">conduit fill calculator</a>.</li>
+  </ul>
+
+  <h2>When to Hand It to a Licensed Electrician</h2>
+  <p>
+    Use this tool to plan, price and sanity-check. Before anything gets pulled, a licensed electrician should
+    confirm the load calculation, the breaker, the terminations and the derating that applies in your
+    building. That matters most for subpanels, EV chargers, heat pumps and anything in a hot or crowded
+    raceway. A breaker that trips under normal load is often the first sign a conductor was sized without
+    those factors, and our article on <a href="/why-circuit-breaker-keeps-tripping/">why a circuit breaker keeps tripping</a>
+    explains the warning signs.
+  </p>
+</ToolPage>
+
+<script>
+  import { wireSize, explainWireSize, toFeet } from '../../lib/electrical/calc.js';
+
+  const form = document.getElementById('ws-form') as HTMLFormElement;
+  const $ = (id: string) => document.getElementById(id)!;
+  const val = (name: string) => (form.elements.namedItem(name) as HTMLInputElement).value;
+  const radio = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value;
+  const TEMP = ['60 °C', '75 °C', '90 °C'];
+
+  function update() {
+    const amps = parseFloat(val('amps'));
+    const volts = parseFloat(val('volts'));
+    const length = parseFloat(val('length'));
+    const unit = val('unit');
+    const maxPct = parseFloat(val('maxpct'));
+    const tempIdx = parseInt(val('temp'), 10);
+    const material = radio('material');
+    const continuous = ($('ws-cont') as HTMLInputElement).checked;
+    const inputs = { amps, volts, phase: radio('phase'), lengthFt: toFeet(length, unit), material, tempIdx, maxPct, continuous };
+    const r = wireSize(inputs);
+    const verdict = $('ws-verdict');
+    verdict.textContent = explainWireSize(r, inputs);
+    if (!r) {
+      for (const id of ['ws-out-size', 'ws-out-drop', 'ws-out-amp', 'ws-out-vd']) $(id).textContent = '–';
+      verdict.dataset.state = 'warn';
+      $('ws-work').textContent = '';
+      return;
+    }
+    $('ws-out-size').textContent = r.result ? r.result.label : 'None';
+    $('ws-out-drop').textContent = r.resultDrop ? `${r.resultDrop.pct.toFixed(2)}%` : '–';
+    $('ws-out-amp').textContent = r.ampacitySize ? r.ampacitySize.label : 'Over 1000 kcmil';
+    $('ws-out-vd').textContent = r.vdSize ? r.vdSize.label : 'Over 1000 kcmil';
+    verdict.dataset.state = !r.result ? 'bad' : tempIdx === 2 ? 'warn' : 'ok';
+    if (r.result && tempIdx === 2) {
+      verdict.textContent += ' Note: 90 °C ampacity is only usable if every termination is rated 90 °C, which is rare.';
+    }
+    const lenText = unit === 'm' ? `${length} m` : `${length} ft`;
+    $('ws-work').textContent = `Sized for ${+r.designAmps.toFixed(2)} A at the ${TEMP[tempIdx]} column; drop checked at ${amps} A over ${lenText}.`;
+  }
+
+  form.addEventListener('input', update);
+  form.addEventListener('change', update);
+  update();
+</script>

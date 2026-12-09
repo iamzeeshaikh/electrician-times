@@ -1,0 +1,359 @@
+---
+import ToolPage from '../../components/tools/ToolPage.astro';
+import { CONDUIT, THHN_AREA } from '../../lib/electrical/nec2023.js';
+import { conduitFill } from '../../lib/electrical/calc.js';
+
+const def = conduitFill({ type: 'emt', tradeSize: '1/2', conductors: [{ size: '12', count: 3 }] })!;
+const sizeOpts = THHN_AREA;
+const tradeSizes = CONDUIT.emt.sizes;
+const pvcSizes = CONDUIT.pvc40.sizes;
+const areaRows = pvcSizes.map((p) => ({ size: p.size, emt: tradeSizes.find((e) => e.size === p.size)?.area ?? null, pvc: p.area }));
+
+const faq = [
+  {
+    question: 'What is the maximum conduit fill allowed by the NEC?',
+    answer:
+      'Chapter 9, Table 1 sets the limit by the number of conductors: 53 percent of the conduit area for one conductor, 31 percent for two, and 40 percent for three or more. Most real circuits have three or more conductors, so 40 percent is the figure you will use most.',
+  },
+  {
+    question: 'Why is the limit for two conductors lower than for three?',
+    answer:
+      'Two round conductors side by side are the most likely arrangement to jam during a pull, because their combined width can match the inside diameter of the pipe. The lower 31 percent limit keeps enough clearance for them to slide past each other.',
+  },
+  {
+    question: 'Do I count the equipment grounding conductor in conduit fill?',
+    answer:
+      'Yes. Every conductor in the raceway counts toward fill, including equipment grounding and bonding conductors (Chapter 9, Note 3). Add your insulated ground as another row in the calculator. A bare ground uses its smaller Table 8 area instead of the Table 5 area.',
+  },
+  {
+    question: 'Does the neutral count toward conduit fill?',
+    answer:
+      'Yes. Neutrals take up space like any other wire, so they count for fill. Whether a neutral counts as a current-carrying conductor for ampacity adjustment is a separate question handled in 310.15(E).',
+  },
+  {
+    question: 'Where do the wire areas in this calculator come from?',
+    answer:
+      'From NEC Chapter 9, Table 5, which lists the approximate overall area of insulated conductors including the insulation. The calculator uses the THHN, THWN and THWN-2 column, the most common building wire in conduit.',
+  },
+  {
+    question: 'Can I use these numbers for XHHW, RHW or other insulations?',
+    answer:
+      'No. Each insulation type has its own area in Table 5, and some, such as RHW and XHHW in certain sizes, are noticeably larger than THHN. Use the correct row for your wire type or the result will be off.',
+  },
+  {
+    question: 'What about short conduit nipples?',
+    answer:
+      'A nipple no longer than 24 inches between boxes or enclosures may be filled to 60 percent of its area (Chapter 9, Note 4), and the ampacity adjustment for bundling does not apply to it. This calculator uses the standard limits, so a nipple can hold more than shown.',
+  },
+  {
+    question: 'Why do EMT and PVC of the same trade size have different areas?',
+    answer:
+      'Trade size is a nominal name, not an inside measurement. PVC Schedule 40 has a thicker wall than EMT, so its inside area is smaller. A 1-inch PVC Schedule 40 has about 0.832 square inches inside, while 1-inch EMT has about 0.864.',
+  },
+  {
+    question: 'Is meeting conduit fill enough to guarantee an easy pull?',
+    answer:
+      'No. Fill limits are a maximum, not a target. Long runs, several bends (the NEC allows up to 360 degrees between pull points), and jam ratio problems with three conductors of similar size can all make a legal fill hard to pull. Many electricians aim well under the limit on long runs.',
+  },
+  {
+    question: 'How do I round when all the wires are the same size?',
+    answer:
+      'Chapter 9, Note 7 lets you round up to the next whole number of conductors when the calculated count has a decimal of 0.8 or more, but only when all conductors are the same size and insulation. Annex C tables already apply this.',
+  },
+  {
+    question: 'Does more wire in a conduit reduce its ampacity?',
+    answer:
+      'Yes. With more than three current-carrying conductors in one raceway, Table 310.15(C)(1) reduces their allowable ampacity, to 80 percent for four to six, 70 percent for seven to nine, and lower beyond that. A conduit can pass fill and still require larger wire.',
+  },
+  {
+    question: 'When should an electrician check my conduit design?',
+    answer:
+      'Before you buy material for any feeder, service or multi-circuit run. A licensed electrician will check fill, bends, derating, support spacing and the right conductor type for wet or underground locations, which this calculator does not cover.',
+  },
+];
+---
+
+<ToolPage
+  title="Conduit Fill Calculator"
+  seoTitle="Conduit Fill Calculator for EMT and PVC (NEC 2023)"
+  description="Conduit fill calculator for EMT and PVC Sch 40 with THHN/THWN-2 wire. NEC Chapter 9 limits, fill %, pass or fail, and the smallest size that works."
+  path="/tools/conduit-fill-calculator/"
+  appName="Conduit Fill Calculator"
+  appDescription="Calculates conduit fill percentage for EMT and PVC Schedule 40 with THHN/THWN-2 conductors per NEC Chapter 9 and finds the smallest trade size that passes."
+  faq={faq}
+  modified="2026-12-09"
+>
+  <Fragment slot="intro">
+    <p>
+      Add the wires you plan to pull, pick the conduit, and see the fill percentage against the NEC limit. The
+      calculator also names the smallest trade size of that conduit type that would pass.
+    </p>
+  </Fragment>
+
+  <form slot="tool" class="etc-tool" id="cf-form" novalidate onsubmit="return false">
+    <div class="etc-form">
+      <div class="etc-row">
+        <fieldset>
+          <legend>Conduit type</legend>
+          <div class="etc-choice">
+            <label><input type="radio" name="type" value="emt" checked /><span>EMT</span></label>
+            <label><input type="radio" name="type" value="pvc40" /><span>PVC Sch 40</span></label>
+          </div>
+        </fieldset>
+        <div class="etc-field">
+          <label for="cf-trade">Trade size (inches)</label>
+          <select id="cf-trade" name="trade">
+            {tradeSizes.map((s) => <option value={s.size} selected={s.size === '1/2'}>{s.size} in</option>)}
+          </select>
+        </div>
+      </div>
+
+      <fieldset>
+        <legend>Conductors (THHN / THWN / THWN-2)</legend>
+        <div id="cf-rows">
+          <div class="etc-cond" data-row>
+            <div class="etc-field">
+              <label class="etc-vh" for="cf-size-1">Wire size, row 1</label>
+              <select id="cf-size-1" data-size>
+                {sizeOpts.map((s) => <option value={s.size} selected={s.size === '12'}>{s.label}</option>)}
+              </select>
+            </div>
+            <div class="etc-field">
+              <label class="etc-vh" for="cf-count-1">Quantity, row 1</label>
+              <input id="cf-count-1" data-count type="number" inputmode="numeric" min="0" step="1" value="3" />
+            </div>
+            <button type="button" class="etc-btn etc-btn-x" data-remove aria-label="Remove row 1">×</button>
+          </div>
+        </div>
+        <button type="button" class="etc-btn" id="cf-add">Add another wire size</button>
+        <small style="display:block;margin-top:.4rem;color:#55677a;font-size:.8rem">Count every conductor: hots, neutrals and the insulated ground.</small>
+      </fieldset>
+    </div>
+
+    <div class="etc-result" aria-live="polite">
+      <h2>Result</h2>
+      <dl class="etc-figures">
+        <div><dt>Fill</dt><dd class="etc-big" id="cf-out-fill">{def.fillPct.toFixed(1)}%</dd></div>
+        <div><dt>Allowed</dt><dd class="etc-big" id="cf-out-limit">{def.limitPct}%</dd></div>
+        <div><dt>Wire area / conduit area</dt><dd id="cf-out-area">{def.area.toFixed(4)} / {def.chosen.area} in²</dd></div>
+        <div><dt>Smallest that passes</dt><dd id="cf-out-min">{def.smallest ? `${def.smallest.size} in` : '–'}</dd></div>
+      </dl>
+      <div class="etc-bar" aria-hidden="true"><i id="cf-bar" style={`width:${Math.min(def.fillPct, 100)}%`}></i><b id="cf-mark" style={`left:${def.limitPct}%`}></b></div>
+      <p class="etc-verdict" id="cf-verdict" data-state="ok">Pass: 3 conductors at {def.fillPct.toFixed(1)}% of 1/2 in EMT, under the 40% limit.</p>
+      <div class="etc-work">
+        <p><code id="cf-work">Fill = {def.area.toFixed(4)} in² ÷ {def.chosen.area} in² × 100 = {def.fillPct.toFixed(1)}%</code></p>
+        <p>Limits from NEC Chapter 9, Table 1: 1 wire 53%, 2 wires 31%, 3 or more 40%.</p>
+      </div>
+    </div>
+  </form>
+
+  <h2>How Conduit Fill Is Calculated</h2>
+  <p>
+    Conduit fill compares the cross-sectional area of all the wires with the inside area of the pipe. The
+    NEC keeps that ratio low so conductors can be pulled without stripping insulation and so heat can escape.
+    The math has three steps:
+  </p>
+  <ol>
+    <li>Look up each conductor's area, insulation included, in Chapter 9, Table 5, and multiply by how many you have.</li>
+    <li>Add those areas together.</li>
+    <li>Divide by the conduit's total inside area from Chapter 9, Table 4 and compare with the Table 1 limit for that number of wires.</li>
+  </ol>
+  <code class="etc-formula">Fill % = Σ (conductor area × quantity) ÷ conduit internal area × 100
+Limit: 1 conductor 53%, 2 conductors 31%, 3 or more 40%</code>
+  <p>
+    Every wire counts, including the neutral and the equipment ground. If you are pulling a mix of colors for
+    several circuits, our guide to <a href="/electrical-wire-colors-us-uk-eu-compared/">US electrical wire color codes</a>
+    helps you count which ones are hots, neutrals and grounds before you fill in the rows.
+  </p>
+
+  <h2>A Worked Example</h2>
+  <p>
+    You want to pull nine 10 AWG THHN conductors, enough for three 30 A, 120/240 V circuits with
+    two hots and a neutral each, through 1/2-inch EMT. Table 5 gives 10 AWG THHN an area of 0.0211 in², so nine take up
+    9 × 0.0211 = 0.1899 in². Half-inch EMT has 0.304 in² inside. That is 0.1899 ÷ 0.304 = 62.5%, well over
+    the 40% limit for three or more conductors. In 3/4-inch EMT (0.533 in²) the same wires fill 35.6%, which
+    passes. The calculator does this search for you and reports 3/4 inch as the smallest size that works.
+  </p>
+  <p>
+    A larger feeder works the same way. Four 3/0 THHN plus one 4 AWG ground add up to
+    4 × 0.2679 + 0.0824 = 1.154 in². In PVC Schedule 40 that is 58.1% of a 1-1/2-inch pipe (fail) and 35.1%
+    of a 2-inch pipe (pass).
+  </p>
+
+  <h2>Conduit Inside Areas</h2>
+  <p>
+    The table shows total inside area and the 40% fill area for each trade size, from NEC 2023 Chapter 9,
+    Table 4. Notice that PVC Schedule 40 is always a little tighter than EMT of the same trade size because of
+    its thicker wall, and the gap widens above 2 inches.
+  </p>
+  <div class="etc-table-wrap">
+    <table>
+      <caption>NEC 2023 Chapter 9, Table 4: internal area in square inches</caption>
+      <thead><tr><th scope="col">Trade size</th><th scope="col">EMT total</th><th scope="col">EMT 40%</th><th scope="col">PVC 40 total</th><th scope="col">PVC 40, 40%</th></tr></thead>
+      <tbody>
+        {areaRows.map((r) => (
+          <tr>
+            <th scope="row">{r.size} in</th>
+            <td>{r.emt === null ? '–' : r.emt.toFixed(3)}</td>
+            <td>{r.emt === null ? '–' : (r.emt * 0.4).toFixed(3)}</td>
+            <td>{r.pvc.toFixed(3)}</td>
+            <td>{(r.pvc * 0.4).toFixed(3)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>THHN and THWN-2 Conductor Areas</h2>
+  <p>
+    THHN/THWN-2 is the default building wire in conduit because its thin nylon jacket packs tightly. Thicker
+    insulations such as XHHW or RHW take more room, and MC or NM cable is not pulled into conduit this way at
+    all. If you are weighing armored cable instead of a raceway, our
+    <a href="/mc-cable-a-practical-guide-to-its-features-and-installation/">practical guide to MC cable</a> covers where it fits.
+  </p>
+  <div class="etc-table-wrap">
+    <table>
+      <caption>NEC 2023 Chapter 9, Table 5: approximate area of THHN, THWN, THWN-2</caption>
+      <thead><tr><th scope="col">Size</th><th scope="col">Area (in²)</th><th scope="col">Size</th><th scope="col">Area (in²)</th></tr></thead>
+      <tbody>
+        {THHN_AREA.slice(0, 12).map((r, i) => (
+          <tr>
+            <th scope="row">{r.label}</th><td>{r.area.toFixed(4)}</td>
+            <th scope="row">{THHN_AREA[i + 12].label}</th><td>{THHN_AREA[i + 12].area.toFixed(4)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Assumptions and Limits</h2>
+  <ul>
+    <li>THHN, THWN and THWN-2 only. Other insulation types need their own Table 5 values.</li>
+    <li>Grounds are treated as insulated THHN. A bare ground is smaller (Table 8), so the real fill is slightly lower.</li>
+    <li>Standard limits only. Nipples of 24 inches or less may go to 60%.</li>
+    <li>No jam-ratio, pulling-tension or bend checks. Those matter on long feeders with three similar conductors.</li>
+    <li>Fill says nothing about ampacity. More than three current-carrying wires in one raceway triggers derating, which the <a href="/tools/wire-size-calculator/">wire size calculator</a> notes but does not apply.</li>
+  </ul>
+
+  <h2>When a Licensed Electrician Should Sign Off</h2>
+  <p>
+    Conduit fill is one of the first things an inspector checks on a rough-in, and getting it wrong means
+    pulling wire twice. Have a licensed electrician lay out feeders, service conduits and any run with several
+    circuits sharing one pipe, since that brings in derating, box fill and support rules too. If you are
+    planning a whole-property job, our article on <a href="/planning-the-electrical-wiring-of-a-country-house/">planning the wiring of a country house</a>
+    shows how raceway choices fit into the wider plan.
+  </p>
+</ToolPage>
+
+<template id="cf-row-tpl">
+  <div class="etc-cond" data-row>
+    <div class="etc-field">
+      <label class="etc-vh">Wire size</label>
+      <select data-size>
+        {sizeOpts.map((s) => <option value={s.size} selected={s.size === '12'}>{s.label}</option>)}
+      </select>
+    </div>
+    <div class="etc-field">
+      <label class="etc-vh">Quantity</label>
+      <input data-count type="number" inputmode="numeric" min="0" step="1" value="1" />
+    </div>
+    <button type="button" class="etc-btn etc-btn-x" data-remove>×</button>
+  </div>
+</template>
+
+<script>
+  import { conduitFill } from '../../lib/electrical/calc.js';
+  import { CONDUIT } from '../../lib/electrical/nec2023.js';
+
+  const form = document.getElementById('cf-form') as HTMLFormElement;
+  const $ = (id: string) => document.getElementById(id)!;
+  const rows = $('cf-rows');
+  const trade = $('cf-trade') as HTMLSelectElement;
+  const tpl = $('cf-row-tpl') as HTMLTemplateElement;
+  const radio = (name: string) => (form.querySelector(`input[name="${name}"]:checked`) as HTMLInputElement).value as 'emt' | 'pvc40';
+  let seq = 1;
+
+  function relabel() {
+    rows.querySelectorAll<HTMLElement>('[data-row]').forEach((row, i) => {
+      const n = i + 1;
+      const sel = row.querySelector('select')!;
+      const inp = row.querySelector('input')!;
+      const [l1, l2] = row.querySelectorAll('label');
+      if (!sel.id) sel.id = `cf-size-x${++seq}`;
+      if (!inp.id) inp.id = `cf-count-x${seq}`;
+      l1.htmlFor = sel.id;
+      l1.textContent = `Wire size, row ${n}`;
+      l2.htmlFor = inp.id;
+      l2.textContent = `Quantity, row ${n}`;
+      row.querySelector('[data-remove]')!.setAttribute('aria-label', `Remove row ${n}`);
+    });
+  }
+
+  function syncTradeSizes() {
+    const type = radio('type');
+    const current = trade.value;
+    trade.innerHTML = '';
+    for (const s of CONDUIT[type].sizes) {
+      const o = new Option(`${s.size} in`, s.size);
+      trade.add(o);
+    }
+    trade.value = CONDUIT[type].sizes.some((s) => s.size === current) ? current : CONDUIT[type].sizes[0].size;
+  }
+
+  function update() {
+    const type = radio('type');
+    const conductors = Array.from(rows.querySelectorAll<HTMLElement>('[data-row]')).map((row) => ({
+      size: (row.querySelector('[data-size]') as HTMLSelectElement).value,
+      count: parseInt((row.querySelector('[data-count]') as HTMLInputElement).value, 10) || 0,
+    }));
+    const r = conduitFill({ type, tradeSize: trade.value, conductors })!;
+    const name = CONDUIT[type].name;
+    const verdict = $('cf-verdict');
+    if (!r.count) {
+      $('cf-out-fill').textContent = '–';
+      $('cf-out-min').textContent = '–';
+      verdict.dataset.state = 'warn';
+      verdict.textContent = 'Add at least one conductor to see the fill.';
+      return;
+    }
+    $('cf-out-fill').textContent = `${r.fillPct.toFixed(1)}%`;
+    $('cf-out-limit').textContent = `${r.limitPct}%`;
+    $('cf-out-area').textContent = `${r.area.toFixed(4)} / ${r.chosen.area} in²`;
+    $('cf-out-min').textContent = r.smallest ? `${r.smallest.size} in` : `Over ${CONDUIT[type].sizes.at(-1)!.size} in`;
+    ($('cf-bar') as HTMLElement).style.width = `${Math.min(r.fillPct, 100)}%`;
+    ($('cf-mark') as HTMLElement).style.left = `${r.limitPct}%`;
+    const wires = `${r.count} conductor${r.count === 1 ? '' : 's'}`;
+    if (r.pass) {
+      verdict.dataset.state = 'ok';
+      verdict.textContent = `Pass: ${wires} at ${r.fillPct.toFixed(1)}% of ${r.chosen.size} in ${name}, under the ${r.limitPct}% limit.`;
+    } else {
+      verdict.dataset.state = 'bad';
+      verdict.textContent = r.smallest
+        ? `Fail: ${wires} fill ${r.fillPct.toFixed(1)}% of ${r.chosen.size} in ${name}, over the ${r.limitPct}% limit. Use ${r.smallest.size} in ${name} or larger.`
+        : `Fail: ${wires} exceed the ${r.limitPct}% limit even in the largest ${name} listed. Split the run into more than one conduit.`;
+    }
+    $('cf-work').textContent = `Fill = ${r.area.toFixed(4)} in² ÷ ${r.chosen.area} in² × 100 = ${r.fillPct.toFixed(1)}%`;
+  }
+
+  $('cf-add').addEventListener('click', () => {
+    rows.appendChild(tpl.content.cloneNode(true));
+    relabel();
+    update();
+    (rows.lastElementChild!.querySelector('select') as HTMLSelectElement).focus();
+  });
+  rows.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('[data-remove]');
+    if (!btn) return;
+    if (rows.querySelectorAll('[data-row]').length > 1) btn.closest('[data-row]')!.remove();
+    else ((btn.closest('[data-row]')!.querySelector('[data-count]')) as HTMLInputElement).value = '0';
+    relabel();
+    update();
+  });
+  form.addEventListener('input', update);
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLInputElement).name === 'type') syncTradeSizes();
+    update();
+  });
+  relabel();
+  update();
+</script>

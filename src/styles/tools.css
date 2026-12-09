@@ -1,0 +1,509 @@
+/* Calculator pages (/tools/). Everything is scoped under .etc so it cannot leak
+   into the rest of the site and survives changes to global.css. */
+
+.etc {
+  --etc-ink: #14293c;
+  --etc-text: #1d2b38;
+  --etc-muted: #55677a;
+  --etc-rule: #d5dee7;
+  --etc-panel: #f5f7f9;
+  --etc-blue: #2b5f87;
+  --etc-orange: #c95511;
+  --etc-ok: #1d6b3a;
+  --etc-ok-bg: #eaf5ee;
+  --etc-warn: #8a4b06;
+  --etc-warn-bg: #fdf3e4;
+  --etc-bad: #a12b1f;
+  --etc-bad-bg: #fbeceb;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0 1.25rem 3rem;
+  color: var(--etc-text);
+}
+
+.etc h1 {
+  margin: 0.4rem 0 0.6rem;
+  font-size: clamp(1.75rem, 3.2vw, 2.4rem);
+}
+
+.etc-head {
+  max-width: 48rem;
+  margin-bottom: 1.5rem;
+}
+
+.etc-head p {
+  margin: 0 0 0.6rem;
+  color: var(--etc-muted);
+}
+
+/* ---------- calculator panel ---------- */
+.etc-tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  border: 1px solid var(--etc-rule);
+  border-radius: 6px;
+  background: #fff;
+  overflow: hidden;
+}
+
+@media (min-width: 880px) {
+  .etc-tool {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  }
+}
+
+.etc-form {
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+.etc-form fieldset {
+  border: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  min-width: 0;
+}
+
+.etc-form legend,
+.etc-field > label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--etc-ink);
+  margin-bottom: 0.3rem;
+  padding: 0;
+}
+
+.etc-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.etc-field {
+  min-width: 0;
+}
+
+.etc-field small {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--etc-muted);
+  margin-top: 0.25rem;
+  line-height: 1.4;
+}
+
+.etc input[type='number'],
+.etc select {
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  height: 2.6rem;
+  padding: 0 0.65rem;
+  border: 1px solid #b9c6d3;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--etc-text);
+}
+
+.etc select {
+  padding-right: 0.4rem;
+}
+
+.etc input[type='number']:focus,
+.etc select:focus {
+  outline: 2px solid var(--etc-blue);
+  outline-offset: 1px;
+  border-color: var(--etc-blue);
+}
+
+.etc-inline {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.etc-inline > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.etc-inline select {
+  width: auto;
+  flex: 0 0 auto;
+}
+
+/* radio choices drawn as joined rectangular buttons */
+.etc-choice {
+  display: flex;
+  border: 1px solid #b9c6d3;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.etc-choice label {
+  flex: 1 1 0;
+  position: relative;
+  text-align: center;
+  font-size: 0.92rem;
+  cursor: pointer;
+  border-left: 1px solid #b9c6d3;
+}
+
+.etc-choice label:first-child {
+  border-left: 0;
+}
+
+.etc-choice input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.etc-choice span {
+  display: block;
+  padding: 0.5rem 0.4rem;
+  line-height: 1.3;
+}
+
+.etc-choice input:checked + span {
+  background: var(--etc-ink);
+  color: #fff;
+}
+
+.etc-choice input:focus-visible + span {
+  outline: 2px solid var(--etc-orange);
+  outline-offset: -3px;
+}
+
+.etc-check,
+.etc-field > label.etc-check {
+  display: flex;
+  font-weight: 400;
+  color: var(--etc-text);
+  margin: 0;
+  gap: 0.55rem;
+  align-items: flex-start;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.etc-check input {
+  margin-top: 0.25rem;
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+/* ---------- result side ---------- */
+.etc-result {
+  background: var(--etc-panel);
+  border-top: 1px solid var(--etc-rule);
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+@media (min-width: 880px) {
+  .etc-result {
+    border-top: 0;
+    border-left: 1px solid var(--etc-rule);
+  }
+}
+
+.etc-result h2 {
+  font-size: 1.05rem;
+  margin: 0 0 0.75rem;
+}
+
+.etc-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  margin: 0 0 1rem;
+  border-top: 1px solid var(--etc-rule);
+}
+
+.etc-figures div {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--etc-rule);
+}
+
+.etc-figures div:nth-child(odd) {
+  padding-right: 0.75rem;
+}
+
+.etc-figures dt {
+  font-size: 0.82rem;
+  color: var(--etc-muted);
+}
+
+.etc-figures dd {
+  margin: 0.1rem 0 0;
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: var(--etc-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.etc-figures dd.etc-big {
+  font-size: 1.9rem;
+}
+
+.etc-verdict {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.85rem;
+  border-left: 4px solid var(--etc-ok);
+  background: var(--etc-ok-bg);
+  color: var(--etc-ok);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  min-height: 4.4em;
+}
+
+.etc-verdict[data-state='warn'] {
+  border-color: var(--etc-orange);
+  background: var(--etc-warn-bg);
+  color: var(--etc-warn);
+}
+
+.etc-verdict[data-state='bad'] {
+  border-color: var(--etc-bad);
+  background: var(--etc-bad-bg);
+  color: var(--etc-bad);
+}
+
+.etc-work {
+  font-size: 0.88rem;
+  color: var(--etc-muted);
+  line-height: 1.55;
+}
+
+.etc-work code,
+.etc-formula {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.86rem;
+  color: var(--etc-ink);
+}
+
+.etc-work p {
+  margin: 0 0 0.4rem;
+}
+
+.etc-bar {
+  height: 10px;
+  background: #e2e8ee;
+  border-radius: 3px;
+  position: relative;
+  margin: 0.35rem 0 1rem;
+  overflow: hidden;
+}
+
+.etc-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--etc-blue);
+  width: 0;
+}
+
+.etc-bar b {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--etc-ink);
+}
+
+/* conductor rows in the conduit tool */
+.etc-cond {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.8fr) 2.6rem;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+  align-items: end;
+}
+
+.etc-btn {
+  font: inherit;
+  font-size: 0.92rem;
+  height: 2.6rem;
+  padding: 0 0.9rem;
+  border: 1px solid #b9c6d3;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--etc-ink);
+  cursor: pointer;
+}
+
+.etc-btn:hover {
+  border-color: var(--etc-ink);
+}
+
+.etc-btn:focus-visible {
+  outline: 2px solid var(--etc-orange);
+  outline-offset: 1px;
+}
+
+.etc-btn-x {
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.etc-vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.etc-disclaimer {
+  font-size: 0.88rem;
+  color: var(--etc-muted);
+  margin: 0.9rem 0 0;
+  max-width: 52rem;
+}
+
+/* ---------- article below the tool ---------- */
+.etc-body {
+  max-width: 46rem;
+  margin-top: 2.25rem;
+}
+
+.etc-body h2 {
+  font-size: 1.5rem;
+  margin: 2.2rem 0 0.6rem;
+}
+
+.etc-body h3 {
+  font-size: 1.15rem;
+  margin: 1.5rem 0 0.4rem;
+}
+
+.etc-body .etc-formula {
+  display: block;
+  background: var(--etc-panel);
+  border: 1px solid var(--etc-rule);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+  margin: 0.75rem 0 1rem;
+  overflow-x: auto;
+  white-space: pre;
+  font-size: 0.92rem;
+}
+
+.etc-table-wrap {
+  overflow-x: auto;
+  margin: 1rem 0 1.25rem;
+  border: 1px solid var(--etc-rule);
+  border-radius: 6px;
+}
+
+.etc table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.etc caption {
+  caption-side: top;
+  text-align: left;
+  font-size: 0.85rem;
+  color: var(--etc-muted);
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--etc-rule);
+}
+
+.etc th,
+.etc td {
+  padding: 0.45rem 0.75rem;
+  border-bottom: 1px solid var(--etc-rule);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.etc thead th {
+  background: var(--etc-panel);
+  color: var(--etc-ink);
+  font-weight: 600;
+}
+
+.etc tbody tr:last-child td,
+.etc tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.etc-faq details {
+  border-bottom: 1px solid var(--etc-rule);
+}
+
+.etc-faq details:first-of-type {
+  border-top: 1px solid var(--etc-rule);
+}
+
+.etc-faq summary {
+  cursor: pointer;
+  padding: 0.8rem 0;
+  font-weight: 600;
+  color: var(--etc-ink);
+}
+
+.etc-faq details p {
+  margin: 0 0 0.9rem;
+}
+
+.etc-snippet {
+  background: var(--etc-panel);
+  border: 1px solid var(--etc-rule);
+  border-radius: 6px;
+  padding: 0.75rem 0.9rem;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-size: 0.86rem;
+}
+
+/* ---------- /tools/ index ---------- */
+.etc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 1px solid var(--etc-rule);
+}
+
+.etc-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem 2rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid var(--etc-rule);
+}
+
+@media (min-width: 760px) {
+  .etc-list li {
+    grid-template-columns: 16rem minmax(0, 1fr);
+  }
+}
+
+.etc-list h2 {
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.etc-list p {
+  margin: 0 0 0.4rem;
+}
+
+@media (max-width: 480px) {
+  .etc-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .etc-figures dd {
+    font-size: 1.25rem;
+  }
+  .etc-figures dd.etc-big {
+    font-size: 1.6rem;
+  }
+}

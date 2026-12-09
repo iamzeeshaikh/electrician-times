@@ -29,6 +29,12 @@ export const GET: APIRoute = async () => {
   urls.push({ loc: `${SITE_URL}/disclaimer/` });
   urls.push({ loc: `${SITE_URL}/sitemap/` });
 
+  // free calculators
+  const toolsModified = new Date('2026-12-09');
+  for (const t of ['', 'voltage-drop-calculator/', 'wire-size-calculator/', 'conduit-fill-calculator/']) {
+    urls.push({ loc: `${SITE_URL}/tools/${t}`, lastmod: toolsModified });
+  }
+
   // category archives — page 1 only. Pages 2+ are noindex (see the category
   // route), and a sitemap should only list URLs we want indexed.
   for (const cat of categories) {

@@ -14,7 +14,8 @@
     "migrate": "node scripts/migrate.mjs",
     "audit": "node scripts/audit.mjs",
     "validate": "node scripts/validate.mjs",
-    "reports": "node scripts/linking.mjs"
+    "reports": "node scripts/linking.mjs",
+    "test": "node --test tests/calculators.test.mjs"
   },
   "dependencies": {
     "astro": "^7.1.0",
