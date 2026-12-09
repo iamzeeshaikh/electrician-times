@@ -1,76 +1,118 @@
 ---
-title: "RCD vs RCBO vs GFCI: What's the Difference and Which Do You Need?"
+title: "RCD vs RCBO vs GFCI: Differences, Types and Which One You Need"
 slug: "rcd-vs-rcbo-vs-gfci-differences"
-description: "RCD, RCBO, GFCI and difavtomat are overlapping names for residual-current protection. Here's what each device does, how they differ and where each is used."
-seoTitle: "RCD vs RCBO vs GFCI: The Differences Explained - Electrician Times"
-seoDescription: "RCD, RCBO, GFCI and difavtomat are overlapping names for residual-current protection. What each device does, how they differ and where each is used."
+description: "An RCD trips on leakage only, an RCBO adds overload protection for one circuit, and a GFCI is the US version. Compare types AC, A, F and B and where each fits."
+seoTitle: "RCD vs RCBO vs GFCI: Differences and Types - Electrician Times"
+seoDescription: "An RCD trips on leakage only, an RCBO adds overload protection for one circuit, and a GFCI is the US version. Compare types AC, A, F and B and where each fits."
 focusKeyword: "rcd vs rcbo vs gfci"
 publishDate: "2026-07-17T08:40:00Z"
-modifiedDate: "2026-07-17T08:40:00Z"
+modifiedDate: "2026-12-09T09:00:00Z"
 author: "Steven"
 categories: ["device", "electricial-safety"]
-tags: []
+tags: ["rcd", "rcbo", "gfci", "residual current"]
 primaryCategory: "device"
 featuredImage: "/wp-content/uploads/2024/01/Basic-information-about-the-RCD-device.webp"
-featuredImageAlt: "A residual current device (RCD) in a consumer unit"
+featuredImageAlt: "Open UK consumer unit with a row of circuit breakers and a red main switch"
 featuredImageWidth: 740
 featuredImageHeight: 555
+ogImage: "/wp-content/uploads/2024/01/Basic-information-about-the-RCD-device.webp"
 draft: false
 format: "html"
 faq:
+  - question: "What is the main difference between an RCD and an RCBO?"
+    answer: "An RCD only detects current leaking to earth and usually protects a group of circuits. An RCBO detects leakage and also has the thermal and magnetic trips of a circuit breaker, and it protects a single circuit. A fault on one RCBO circuit leaves the rest of the house powered."
   - question: "Is a GFCI the same as an RCD?"
-    answer: "They do the same job — detecting current leaking to earth and disconnecting the circuit — but they are built to different national standards. GFCI is the North American term and typically trips at a lower leakage current than the 30 mA RCDs common in Europe."
-  - question: "Does an RCD protect against overload?"
-    answer: "No. A plain RCD only detects residual (leakage) current. It will not trip on overload or short circuit — that is the job of a circuit breaker or fuse. An RCBO combines both functions in one device."
-  - question: "Can I install an RCBO myself?"
-    answer: "Work inside a consumer unit or panel is dangerous and in many jurisdictions legally restricted. Have protective devices selected and installed by a licensed electrician."
+    answer: "They work on the same principle, comparing outgoing and returning current, but they are built to different standards. A North American Class A GFCI trips at about 4 to 6 mA, while the RCDs used for personal protection in the UK and Europe are usually rated at 30 mA."
+  - question: "Is there an RCD Type C?"
+    answer: "No. RCD types are AC, A, F and B, which describe the kinds of leakage current the device can detect. When a catalog lists an RCBO as Type C, it is describing the overcurrent trip curve of the breaker part, which tolerates higher inrush current than a Type B curve."
+  - question: "What is a Type F RCD used for?"
+    answer: "A Type F RCD detects everything a Type A does plus leakage at mixed frequencies. It suits circuits feeding single-phase equipment with variable speed drives, such as some washing machines, heat pumps and air conditioners, where the electronics can blind or nuisance-trip simpler devices."
+  - question: "Why are Type AC RCDs being phased out?"
+    answer: "A Type AC device is designed for pure sinusoidal leakage. Many modern appliances contain rectifiers and inverters that can produce DC components, which may stop a Type AC device from tripping. Current UK rules restrict Type AC to equipment known not to produce DC leakage, so Type A is now the usual minimum."
+  - question: "Do I need RCBOs on every circuit?"
+    answer: "Rules do not always require them, but an RCBO on each circuit avoids one fault cutting power to several circuits at once. It costs more and takes more panel space than a split-load board with shared RCDs, so the choice depends on budget and how much a nuisance trip would matter."
+  - question: "Does an RCD protect against overload or short circuit?"
+    answer: "No. A plain RCD or RCCB only responds to residual current. It must be paired with a breaker or fuse that handles overload and short circuit. An RCBO, or a GFCI breaker in North America, combines both functions in one device."
+  - question: "Is an AFDD the same as an RCD?"
+    answer: "No. An AFDD, or arc fault detection device, looks for the electrical signature of arcing in damaged cables and loose connections to prevent fires. An RCD looks for leakage to earth to prevent shock. Some products combine an AFDD with an RCBO in one module."
+  - question: "How often should I test an RCD or GFCI?"
+    answer: "Press the test button every few months, or as the manufacturer recommends. The device should trip at once and reset normally. One that fails to trip, or will not reset, should be replaced by an electrician, and a full timed test with an RCD tester is part of a periodic inspection."
+  - question: "Can I fit an RCBO myself?"
+    answer: "Fitting an RCBO means working inside a live consumer unit or panel, which carries a risk of electric shock and arc flash. In many places the work also has to be notified or certified. Have it done by a licensed electrician."
+  - question: "What does 30 mA mean on an RCD?"
+    answer: "It is the rated residual operating current. The device is designed to trip when the leakage reaches that level. A 30 mA rating is the common choice for protecting people, while 100 mA and 300 mA devices are used for fire protection and to coordinate with downstream RCDs."
 ---
 
-<p>Few areas of electrical terminology cause as much confusion as residual-current protection. Depending on where you live and which manufacturer's catalogue you're reading, you will meet <strong>RCDs, RCCBs, RCBOs, GFCIs, GFIs, ELCBs</strong> and — in post-Soviet countries — <strong>UZO</strong> and <strong>difavtomat</strong>. The good news: they describe a small family of devices with one shared idea. This article untangles the names and helps you understand which device does what.</p>
+<p>An <strong>RCD</strong> trips when current leaks to earth and nothing else. An <strong>RCBO</strong> does the same job and also trips on overload and short circuit, and it usually protects one circuit instead of a group. A <strong>GFCI</strong> is the North American device built on the same leakage principle, with a lower trip threshold of about 4 to 6 mA against the 30 mA common in UK and European RCDs. So the RCD vs RCBO question is about how many circuits one fault takes out, and the RCD vs GFCI question is mostly about regional standards and trip levels.</p>
+<p>This article compares the three side by side, explains the RCD types (AC, A, F and B) that catalogs list, clears up the Type C confusion, and covers where AFDDs fit in. It also helps you choose between a split-load board and RCBOs on every circuit.</p>
 
-<h2>The shared idea: detecting current that escapes the circuit</h2>
-<p>In a healthy circuit, the current flowing out on the live conductor equals the current returning on the neutral. If some current is missing, it is leaking somewhere it shouldn't be — through damaged insulation, through water, or through a person. Residual-current devices continuously compare outgoing and returning current and disconnect the supply within milliseconds when the imbalance crosses a threshold.</p>
-<p>That speed is what makes these devices lifesavers: they can cut power before a shock becomes fatal. Safety bodies such as <a href="https://www.esfi.org/" rel="noopener">ESFI</a> in the US and <a href="https://www.electricalsafetyfirst.org.uk/" rel="noopener">Electrical Safety First</a> in the UK credit residual-current protection with major reductions in electrocution deaths.</p>
+<h2>How Residual Current Protection Works</h2>
+<p>In a healthy circuit, the current going out on the line conductor equals the current coming back on the neutral. Every RCD, RCBO and GFCI passes both conductors through a small toroidal sensing coil. While the currents balance, their magnetic fields cancel. When some current escapes through damaged insulation, water or a person, the balance breaks, the coil produces a signal, and the device opens the circuit.</p>
+<p>The trip threshold is tiny compared with a breaker rating. A 32 amp circuit breaker will happily carry a fault current of 50 mA forever, yet 50 mA through the chest can kill. Residual current protection fills that gap. Safety charities such as <a href="https://www.electricalsafetyfirst.org.uk/" target="_blank" rel="noopener">Electrical Safety First</a> in the UK and <a href="https://www.esfi.org/" target="_blank" rel="noopener">ESFI</a> in the US promote it for exactly that reason.</p>
+<p>Speed matters as much as sensitivity. A general-type RCD built to the IEC product standards must open within 300 milliseconds at its rated residual current and much faster at higher leakage. An electrician checks this with a dedicated RCD tester, which injects a measured leak and times the response, something the TEST button cannot do.</p>
 
-<h2>RCD and RCCB — the European baseline</h2>
-<p>An <strong>RCD</strong> (residual current device) is the general European term. When the device is a standalone module in the consumer unit with no overcurrent protection of its own, it is technically an <strong>RCCB</strong> (residual current circuit breaker) — but electricians usually just say RCD.</p>
+<h2>RCD and RCCB: Leakage Protection for a Group of Circuits</h2>
+<p>RCD is the general term. A standalone unit with no overcurrent protection is strictly an RCCB, residual current circuit breaker, though most electricians just call it an RCD. In a typical UK split-load consumer unit, one or two 30 mA RCDs each feed a bank of ordinary breakers.</p>
 <ul>
-<li>Devices rated around <strong>30&nbsp;mA</strong> are the common choice for protecting people.</li>
-<li>Higher-rated devices (100–300&nbsp;mA) are used for fire protection and selectivity rather than personal protection.</li>
-<li>An RCD does <strong>not</strong> protect against overload or short circuit — it must be paired with circuit breakers.</li>
+<li><strong>30 mA</strong> devices are the usual choice for protecting people.</li>
+<li><strong>100 mA and 300 mA</strong> devices are used for fire protection and to coordinate with 30 mA devices further down the system.</li>
+<li>Time-delayed (S type) RCDs sit upstream so the downstream device trips first.</li>
+<li>An RCD alone does nothing for overload or short circuit; the breakers after it handle that.</li>
 </ul>
-<p>We cover the internals in more detail in our guide to <a href="/difavtomat-or-uzo-rcd-device-connecting-the-differential/">connecting an RCD or difavtomat</a>.</p>
+<p>The drawback is shared tripping. A leak on the garden lights circuit can switch off the kitchen sockets and the freezer that share the same RCD. Readers who know the Russian terms will recognize this device as the UZO, and our walkthrough on <a href="/difavtomat-or-uzo-rcd-device-connecting-the-differential/">connecting an RCD or difavtomat</a> covers the wiring side.</p>
 
-<h2>RCBO — RCD and breaker in one</h2>
-<p>An <strong>RCBO</strong> (residual current breaker with overcurrent protection) combines residual-current detection with a normal circuit breaker's thermal and magnetic trips. One RCBO per circuit gives you the best of both worlds: an earth-leakage fault on the bathroom circuit trips only that circuit rather than half the house.</p>
-<p>The Russian-language term <strong>difavtomat</strong> (дифавтомат) describes exactly this device, while <strong>UZO</strong> (УЗО) corresponds to a plain RCD. If you've read older articles on this site using those terms, RCBO and RCD are the international equivalents.</p>
-<p>For how RCBOs relate to ordinary breakers, see <a href="/understanding-circuit-breakers-types-and-functions/">our overview of circuit breaker types and functions</a>.</p>
-
-<h2>GFCI — the North American cousin</h2>
-<p>A <strong>GFCI</strong> (ground fault circuit interrupter, sometimes just GFI) is the US and Canadian implementation of the same principle, built to North American standards. Practical differences worth knowing:</p>
+<h2>RCBO: RCD and Circuit Breaker in One Device</h2>
+<p>An RCBO, residual current breaker with overcurrent protection, combines a leakage sensor with the thermal and magnetic trips of a miniature circuit breaker. Fit one per circuit and a fault only affects the circuit where it happens. That is the main argument in any RCD vs RCBO comparison: better discrimination and easier fault finding, at a higher price per way.</p>
+<p>RCBOs carry two separate ratings, and they are often mixed up:</p>
 <ul>
-<li><strong>Lower trip threshold.</strong> Personal-protection GFCIs are designed to trip at a few milliamps — noticeably more sensitive than the 30&nbsp;mA European norm.</li>
-<li><strong>Different form factors.</strong> GFCI protection often lives in the receptacle itself (the familiar outlet with TEST and RESET buttons) or in the breaker at the panel, rather than as a separate din-rail module.</li>
-<li><strong>Test buttons matter.</strong> Like RCDs, GFCIs should be tested regularly using the built-in button.</li>
+<li>The <strong>overcurrent curve</strong>, B, C or D, tells you how much inrush the breaker part tolerates before its magnetic trip operates.</li>
+<li>The <strong>residual current type</strong>, AC, A, F or B, tells you what leakage waveforms the RCD part can detect.</li>
 </ul>
+<p>So "RCBO Type C" usually refers to the breaker curve. Our overview of <a href="/understanding-circuit-breakers-types-and-functions/">circuit breaker types and trip curves</a> explains B, C and D curves in more depth.</p>
 
-<h2>ELCB — a term to retire</h2>
-<p>You may still hear <strong>ELCB</strong> (earth leakage circuit breaker), especially for older voltage-operated devices that detected a rise in earth potential rather than a current imbalance. Voltage-operated ELCBs are obsolete and have known blind spots; where one is still in service, that is a strong signal the installation deserves a professional inspection.</p>
+<h2>GFCI: The North American Version</h2>
+<p>A GFCI, ground fault circuit interrupter, uses the same sensing principle but is built to UL standards for the US and Canada. The Class A GFCI used for personal protection trips in the 4 to 6 mA range, much more sensitive than a 30 mA RCD. GFCIs come as receptacles with TEST and RESET buttons, as panel breakers, and as portable cord units.</p>
+<p>The naming trap here is that a Class A GFCI and a Type A RCD are unrelated labels: one is a North American trip-level class and the other an IEC waveform type. A GFCI breaker also includes overcurrent protection, so functionally it sits closer to an RCBO than to an RCCB. If you also need to separate shock protection from fire protection, our comparison of <a href="/afci-vs-gfci-differences/">AFCI and GFCI protection</a> covers the US side.</p>
 
-<h2>Quick comparison</h2>
+<h2>RCD vs RCBO vs GFCI at a Glance</h2>
 <table>
 <thead>
-<tr><th>Device</th><th>Region / term origin</th><th>Detects leakage?</th><th>Detects overload/short?</th><th>Typical location</th></tr>
+<tr><th>Feature</th><th>RCD / RCCB</th><th>RCBO</th><th>GFCI (Class A)</th></tr>
 </thead>
 <tbody>
-<tr><td>RCD / RCCB (UZO)</td><td>Europe, UK, AU and others</td><td>Yes</td><td>No</td><td>Consumer unit module</td></tr>
-<tr><td>RCBO (difavtomat)</td><td>Europe, UK, AU and others</td><td>Yes</td><td>Yes</td><td>Consumer unit, one per circuit</td></tr>
-<tr><td>GFCI / GFI</td><td>US, Canada</td><td>Yes</td><td>No (breaker types add it)</td><td>Receptacle or panel breaker</td></tr>
-<tr><td>ELCB (voltage type)</td><td>legacy</td><td>Partially (obsolete method)</td><td>No</td><td>Old installations</td></tr>
+<tr><td>Detects leakage to earth</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Overload and short circuit trip</td><td>No</td><td>Yes</td><td>Breaker type only</td></tr>
+<tr><td>Typical personal protection rating</td><td>30 mA</td><td>30 mA</td><td>About 4 to 6 mA</td></tr>
+<tr><td>Circuits protected</td><td>Usually a group</td><td>One</td><td>One circuit or downstream outlets</td></tr>
+<tr><td>Where you find it</td><td>UK, Europe, Australia and others</td><td>UK, Europe, Australia and others</td><td>US and Canada</td></tr>
+<tr><td>Form</td><td>DIN rail module</td><td>DIN rail module</td><td>Receptacle, breaker or cord unit</td></tr>
 </tbody>
 </table>
 
-<h2>Which do you need?</h2>
-<p>That depends on your country's wiring regulations, the age of your installation and the circuits involved — bathrooms, kitchens, outdoor circuits and sockets likely to power portable equipment are the classic priority areas. Because requirements are jurisdiction-specific and change with each edition of the regulations, have a licensed electrician assess your installation rather than relying on a general article. What is universal: if your home has <em>no</em> residual-current protection at all, upgrading it is one of the highest-value safety improvements you can make.</p>
+<h2>RCD Types AC, A, F and B Explained</h2>
+<p>Modern loads do not leak clean sine waves. Rectifiers, inverters and variable speed drives can add DC or high-frequency components that some RCDs cannot see. The IEC types describe what each device detects:</p>
+<ul>
+<li><strong>Type AC</strong> detects sinusoidal AC leakage only. UK rules now restrict it to equipment known to produce no DC component.</li>
+<li><strong>Type A</strong> detects AC plus pulsating DC. It is the usual minimum for general circuits today.</li>
+<li><strong>Type F</strong> adds mixed-frequency leakage, for single-phase loads with inverter drives such as some washing machines and heat pumps.</li>
+<li><strong>Type B</strong> adds smooth DC leakage, for three-phase inverters, some EV chargers and some solar installations.</li>
+</ul>
+<p>Many EV chargers have built-in 6 mA DC detection so that a Type A device upstream is enough. Check the charger manufacturer's instructions before choosing.</p>
 
-<div class="callout" role="note"><p><strong>Reminder:</strong> testing and replacing devices in a live panel is professional work. Use the TEST button monthly; leave everything past the cover to a qualified electrician.</p></div>
+<h2>Where AFDDs Fit In</h2>
+<p>An AFDD, arc fault detection device, is the European cousin of the AFCI. It listens for the high-frequency noise of arcing in damaged cables and loose terminals and trips to prevent fire. It does not detect earth leakage, so it complements an RCD rather than replacing it. Combined AFDD and RCBO units are also made. Current UK regulations call for AFDDs on some circuits in certain higher-risk buildings and recommend them more widely, and they remain debated, as our article on <a href="/fire-safety-of-electrical-installations-why-is-afdd-ineffective/">the limits of arc fault detection</a> sets out.</p>
+
+<h2>How to Choose Between an RCD Board and RCBOs</h2>
+<p>For a new or replacement consumer unit, a sensible decision process looks like this:</p>
+<ol>
+<li>Confirm the earthing system. On a TT supply, RCDs are the main fault protection, and our explanation of <a href="/earthing-systems-explained-tn-tt-it/">TN, TT and IT earthing systems</a> shows why.</li>
+<li>List the circuits where a nuisance trip would be costly, such as freezers, alarms, medical equipment and home offices.</li>
+<li>Identify loads with inverters or drives and pick Type A, F or B accordingly.</li>
+<li>Decide between a split-load board, where circuits share RCDs, and an RCBO on every way. RCBOs cost more but isolate faults.</li>
+<li>Check discrimination with any upstream RCD, which may need to be time-delayed.</li>
+<li>Have the board installed, tested with an RCD tester and certified by a qualified electrician.</li>
+</ol>
+
+<h2>Testing and When to Call an Electrician</h2>
+<p>Press the TEST button on each RCD, RCBO and GFCI every few months, or as the manufacturer recommends. It should trip instantly and reset cleanly. If a device trips repeatedly, the cause is usually a leaking appliance, moisture in an outdoor fitting or a neutral shared between circuits, and our guide to <a href="/why-circuit-breaker-keeps-tripping/">a circuit breaker that keeps tripping</a> walks through tracing it.</p>
+<p>Anything behind the consumer unit cover is live even with the main switch off, because the incoming supply terminals stay energized. Replacing devices, adding RCBOs or changing earthing needs a licensed electrician, and in many areas the work must be notified or certified.</p>
