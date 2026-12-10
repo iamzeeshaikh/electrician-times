@@ -20,6 +20,16 @@
       "permanent": true
     },
     {
+      "source": "/about-us",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
+      "source": "/about-us/",
+      "destination": "/about/",
+      "permanent": true
+    },
+    {
       "source": "/home-2",
       "destination": "/",
       "permanent": true
