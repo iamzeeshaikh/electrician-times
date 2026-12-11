@@ -5,6 +5,7 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import JsonLd from '../components/JsonLd.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import AuthorBox from '../components/AuthorBox.astro';
+import authorsIndex from '../data/authors.json';
 import RelatedPosts from '../components/RelatedPosts.astro';
 import SocialShare from '../components/SocialShare.astro';
 import FaqSection from '../components/FaqSection.astro';
@@ -76,7 +77,10 @@ const schema: Record<string, unknown> = isPost
       headline: data.seoTitle || data.title,
       description: data.description,
       ...(data.featuredImage ? { image: absoluteUrl(data.featuredImage) } : {}),
-      author: { '@type': 'Person', name: data.author, url: `${SITE_URL}/author/${data.author.toLowerCase()}/` },
+      // Only house authors have an archive page; a guest author gets no author URL.
+      author: (authorsIndex as Record<string, unknown>)[data.author.toLowerCase()]
+        ? { '@type': 'Person', name: data.author, url: `${SITE_URL}/author/${data.author.toLowerCase()}/` }
+        : { '@type': 'Person', name: data.author },
       publisher: {
         '@type': 'Organization',
         name: SITE_NAME,
@@ -131,7 +135,7 @@ if (usesMarkdown) {
           <div class="byline">
             <p class="meta" style="margin:0">
               {section && <><a href={sectionUrl(section.slug)}>{section.name}</a><span class="sep" aria-hidden="true">|</span></>}
-              By <strong><a href={`/author/${(data as any).author.toLowerCase()}/`}>{(data as any).author}</a></strong>
+              By <strong>{(authorsIndex as Record<string, unknown>)[(data as any).author.toLowerCase()] ? <a href={`/author/${(data as any).author.toLowerCase()}/`}>{(data as any).author}</a> : (data as any).author}</strong>
               <span class="sep" aria-hidden="true">|</span>
               Published <time datetime={data.publishDate.toISOString()}>{formatDate(data.publishDate)}</time>
               {wasUpdated && (
